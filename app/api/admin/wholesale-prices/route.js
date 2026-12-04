@@ -13,7 +13,7 @@ export async function GET() {
     if (!(await hasAdminSession())) return fail('No autorizado', 401);
     const sql = getSql();
     const rows = await sql`
-      SELECT id, name, brand, price, wholesale_price, active
+      SELECT id, name, brand, category, price, wholesale_price, active
       FROM products
       ORDER BY sort_order, id
     `;
