@@ -10,16 +10,21 @@ export const dynamic = 'force-dynamic';
 const fail = (error, status) =>
   NextResponse.json({ ok: false, error }, { status, headers: { 'Cache-Control': 'no-store' } });
 
-export async function GET() {
+export async function GET(request) {
   try {
     if (!(await hasAdminSession())) return fail('No autorizado', 401);
     const sql = getSql();
     const rows = await sql`
-      SELECT id, name, active, (device_hash IS NOT NULL) AS bound, created_at, last_used_at
+      SELECT id, name, active, token, (device_hash IS NOT NULL) AS bound, created_at, last_used_at
       FROM wholesale_links
       ORDER BY id DESC
     `;
-    return NextResponse.json({ ok: true, links: rows }, { headers: { 'Cache-Control': 'no-store' } });
+    const origin = request.nextUrl.origin;
+    const links = rows.map(({ token, ...r }) => ({
+      ...r,
+      link: token ? `${origin}/m/${token}` : null
+    }));
+    return NextResponse.json({ ok: true, links }, { headers: { 'Cache-Control': 'no-store' } });
   } catch (e) {
     console.error('Error listando links:', e?.message);
     return fail('No se pudo cargar', 500);
@@ -37,8 +42,8 @@ export async function POST(request) {
     const token = randomBytes(32).toString('base64url');
     const sql = getSql();
     const rows = await sql`
-      INSERT INTO wholesale_links (name, token_hash)
-      VALUES (${name}, ${hashValue(token)})
+      INSERT INTO wholesale_links (name, token_hash, token)
+      VALUES (${name}, ${hashValue(token)}, ${token})
       RETURNING id
     `;
     return NextResponse.json(

@@ -17,6 +17,21 @@ async function call(url, method, body) {
 const PRICE_RE = /^\d+(\.\d{1,2})?$/;
 const cur = (p) => (p.wholesale_price == null ? '' : String(Number(p.wholesale_price)));
 
+const PALETTE = [
+  'border-l-rose-500',
+  'border-l-sky-500',
+  'border-l-amber-500',
+  'border-l-emerald-500',
+  'border-l-violet-500',
+  'border-l-orange-500'
+];
+
+const BTN = 'rounded-lg px-3 py-2 text-xs font-semibold transition disabled:opacity-40';
+const BTN_LIGHT = BTN + ' border border-slate-300 bg-white text-slate-700 active:bg-slate-100';
+const BTN_ROSE = BTN + ' bg-rose-600 text-white active:bg-rose-700';
+const BTN_SKY = BTN + ' bg-sky-600 text-white active:bg-sky-700';
+const FIELD = 'rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder-slate-400 outline-none focus:border-rose-500';
+
 export default function WholesaleModule() {
   const [links, setLinks] = useState([]);
   const [products, setProducts] = useState([]);
@@ -69,7 +84,7 @@ export default function WholesaleModule() {
 
   const copy = async (text) => {
     try { await navigator.clipboard.writeText(text); setMsg('Link copiado'); }
-    catch { setMsg('No se pudo copiar, mantén presionado el link'); }
+    catch { setMsg('No se pudo copiar. Mantén presionado el link y cópialo a mano.'); }
   };
 
   const groups = useMemo(() => {
@@ -139,162 +154,180 @@ export default function WholesaleModule() {
     setSavingCat(null);
   };
 
-  const btn = 'rounded-lg border border-white/15 px-3 py-1.5 text-xs font-semibold disabled:opacity-40';
-  const field = 'rounded-xl border border-white/15 bg-transparent px-3 py-2 text-sm';
   const searching = q.trim() !== '' || missing;
+  const pctDone = total ? Math.round((withPrice / total) * 100) : 0;
 
   return (
-    <main className="mx-auto max-w-2xl px-4 py-8">
-      <a href="/admin" className="text-sm text-gray-400">← Volver al admin</a>
-      <h1 className="mt-3 text-2xl font-bold">Mayoristas</h1>
-      <p className="mt-1 text-sm text-gray-400">
-        Aquí decides qué productos y a qué precio se ven en la lista privada, y a quién le das acceso.
-      </p>
-
-      <ol className="mt-4 space-y-1 rounded-xl border border-white/10 p-3 text-sm text-gray-300">
-        <li>1. Ponle precio mayorista a los productos (por categoría).</li>
-        <li>2. Crea un link para cada persona.</li>
-        <li>3. Compártelo por WhatsApp. Solo ven la lista quienes tengan su link.</li>
-      </ol>
-
-      {msg ? <p className="mt-3 text-sm text-amber-300">{msg}</p> : null}
-
-      <h2 className="mt-8 text-lg font-bold">Precios por mayor</h2>
-      <div className="mt-2">
-        <div className="h-2 w-full overflow-hidden rounded-full bg-white/10">
-          <div className="h-full bg-accent" style={{ width: total ? (withPrice / total) * 100 + '%' : '0%' }} />
+    <div className="min-h-screen bg-slate-100 text-slate-900">
+      <header className="bg-gradient-to-r from-rose-600 to-orange-500 px-4 pb-8 pt-6 text-white">
+        <div className="mx-auto max-w-2xl">
+          <a href="/admin" className="text-sm font-medium text-white/90">← Volver al admin</a>
+          <h1 className="mt-3 text-2xl font-bold">Mayoristas</h1>
+          <p className="mt-1 text-sm text-white/90">
+            Decide qué productos y a qué precio se ven en la lista privada, y a quién le das acceso.
+          </p>
         </div>
-        <p className="mt-1 text-xs text-gray-400">
-          {withPrice} de {total} productos con precio mayorista. Solo esos aparecen en la lista. Vacío = no aparece.
-        </p>
-      </div>
+      </header>
 
-      <div className="mt-3 flex gap-2">
-        <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Buscar producto" className={field + ' flex-1'} />
-        <button type="button" onClick={() => setMissing(!missing)} className={btn + (missing ? ' bg-white/10' : '')}>
-          Sin precio
-        </button>
-      </div>
-      <div className="mt-2 flex items-center gap-2 text-xs text-gray-400">
-        <span>Descuento sugerido sobre precio público:</span>
-        <input value={pct} onChange={(e) => setPct(e.target.value)} inputMode="decimal" className={field + ' w-16 py-1'} />
-        <span>%</span>
-      </div>
+      <main className="mx-auto -mt-4 max-w-2xl space-y-5 px-4 pb-16">
+        <ol className="grid gap-2 rounded-2xl bg-white p-3 text-sm shadow-sm sm:grid-cols-3">
+          <li className="rounded-xl bg-rose-50 p-3 text-rose-800"><b>1.</b> Ponle precio mayorista a los productos.</li>
+          <li className="rounded-xl bg-sky-50 p-3 text-sky-800"><b>2.</b> Crea un link para cada persona.</li>
+          <li className="rounded-xl bg-emerald-50 p-3 text-emerald-800"><b>3.</b> Compártelo por WhatsApp.</li>
+        </ol>
 
-      <div className="mt-4 space-y-3">
-        {groups.length === 0 ? <p className="text-sm text-gray-400">No hay productos.</p> : null}
-        {groups.map(({ cat, items }) => {
-          const open = searching || openCats[cat];
-          const c = counts[cat] || { all: items.length, set: 0 };
-          const dirty = dirtyOf(items);
-          return (
-            <section key={cat} className="rounded-xl border border-white/10">
-              <button
-                type="button"
-                onClick={() => setOpenCats((o) => ({ ...o, [cat]: !o[cat] }))}
-                className="flex w-full items-center justify-between gap-2 p-3 text-left"
-              >
-                <span className="font-semibold">{cat}</span>
-                <span className={'text-xs ' + (c.set === c.all ? 'text-emerald-300' : 'text-gray-400')}>
-                  {c.set} de {c.all} con precio {open ? '▲' : '▼'}
-                </span>
-              </button>
-              {open ? (
-                <div className="border-t border-white/10 p-3">
-                  <div className="flex flex-wrap gap-2">
-                    <button type="button" className={btn} onClick={() => applyDiscount(items)}>
-                      Aplicar {pct || '?'}% a vacíos
-                    </button>
-                    <button
-                      type="button"
-                      className={btn + ' bg-accent text-white'}
-                      disabled={dirty.length === 0 || savingCat === cat}
-                      onClick={() => saveCat(cat, items)}
-                    >
-                      {savingCat === cat ? 'Guardando...' : `Guardar cambios (${dirty.length})`}
-                    </button>
-                  </div>
-                  <ul className="mt-3 space-y-2">
-                    {items.map((p) => {
-                      const value = drafts[p.id] ?? cur(p);
-                      const isDirty = p.id in drafts && drafts[p.id] !== cur(p);
-                      return (
-                        <li key={p.id} className={'rounded-lg border p-2 ' + (isDirty ? 'border-amber-400/50' : 'border-white/10')}>
-                          <p className="text-sm font-semibold">{p.name}</p>
-                          <p className="text-xs text-gray-400">
-                            {p.brand} · Público: Bs {Number(p.price)}{p.active === false ? ' · Oculto en la tienda' : ''}
-                          </p>
-                          <div className="mt-2 flex items-center gap-2">
-                            <span className="text-xs text-gray-400">Mayorista Bs</span>
-                            <input
-                              value={value}
-                              onChange={(e) => setDrafts((d) => ({ ...d, [p.id]: e.target.value }))}
-                              inputMode="decimal"
-                              placeholder="vacío"
-                              className={field + ' w-28 py-1.5'}
-                            />
-                            {isDirty ? <span className="text-xs text-amber-300">sin guardar</span> : null}
-                          </div>
-                        </li>
-                      );
-                    })}
-                  </ul>
+        {msg ? (
+          <p className="rounded-xl border border-amber-300 bg-amber-50 px-3 py-2 text-sm font-medium text-amber-900">{msg}</p>
+        ) : null}
+
+        <section className="rounded-2xl bg-white p-4 shadow-sm">
+          <h2 className="text-lg font-bold text-slate-900">Precios por mayor</h2>
+          <div className="mt-3 h-3 w-full overflow-hidden rounded-full bg-slate-200">
+            <div className="h-full rounded-full bg-emerald-500" style={{ width: pctDone + '%' }} />
+          </div>
+          <p className="mt-2 text-xs text-slate-600">
+            <b className="text-emerald-700">{withPrice}</b> de {total} productos con precio mayorista ({pctDone}%). Solo esos aparecen en la lista. Vacío = no aparece.
+          </p>
+
+          <div className="mt-3 flex gap-2">
+            <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Buscar producto" className={FIELD + ' flex-1'} />
+            <button type="button" onClick={() => setMissing(!missing)} className={missing ? BTN_ROSE : BTN_LIGHT}>
+              Sin precio
+            </button>
+          </div>
+          <div className="mt-2 flex items-center gap-2 text-xs text-slate-600">
+            <span>Descuento sugerido sobre el precio público:</span>
+            <input value={pct} onChange={(e) => setPct(e.target.value)} inputMode="decimal" className={FIELD + ' w-16 py-1'} />
+            <span>%</span>
+          </div>
+
+          <div className="mt-4 space-y-3">
+            {groups.length === 0 ? <p className="text-sm text-slate-500">No hay productos.</p> : null}
+            {groups.map(({ cat, items }, idx) => {
+              const open = searching || openCats[cat];
+              const c = counts[cat] || { all: items.length, set: 0 };
+              const dirty = dirtyOf(items);
+              const full = c.set === c.all;
+              return (
+                <section key={cat} className={'overflow-hidden rounded-xl border border-slate-200 border-l-4 bg-slate-50 ' + PALETTE[idx % PALETTE.length]}>
+                  <button
+                    type="button"
+                    onClick={() => setOpenCats((o) => ({ ...o, [cat]: !o[cat] }))}
+                    className="flex w-full items-center justify-between gap-2 p-3 text-left"
+                  >
+                    <span className="font-semibold text-slate-900">{cat}</span>
+                    <span className={'rounded-full px-2 py-0.5 text-xs font-semibold ' + (full ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-200 text-slate-700')}>
+                      {c.set} de {c.all} {open ? '▲' : '▼'}
+                    </span>
+                  </button>
+                  {open ? (
+                    <div className="border-t border-slate-200 bg-white p-3">
+                      <div className="flex flex-wrap gap-2">
+                        <button type="button" className={BTN_LIGHT} onClick={() => applyDiscount(items)}>
+                          Aplicar {pct || '?'}% a vacíos
+                        </button>
+                        <button
+                          type="button"
+                          className={BTN_ROSE}
+                          disabled={dirty.length === 0 || savingCat === cat}
+                          onClick={() => saveCat(cat, items)}
+                        >
+                          {savingCat === cat ? 'Guardando...' : `Guardar cambios (${dirty.length})`}
+                        </button>
+                      </div>
+                      <ul className="mt-3 space-y-2">
+                        {items.map((p) => {
+                          const value = drafts[p.id] ?? cur(p);
+                          const isDirty = p.id in drafts && drafts[p.id] !== cur(p);
+                          const has = p.wholesale_price != null;
+                          return (
+                            <li key={p.id} className={'rounded-lg border p-2 ' + (isDirty ? 'border-amber-400 bg-amber-50' : has ? 'border-emerald-200 bg-emerald-50/50' : 'border-slate-200 bg-white')}>
+                              <p className="text-sm font-semibold text-slate-900">{p.name}</p>
+                              <p className="text-xs text-slate-500">
+                                {p.brand} · Público: Bs {Number(p.price)}{p.active === false ? ' · Oculto en la tienda' : ''}
+                              </p>
+                              <div className="mt-2 flex items-center gap-2">
+                                <span className="text-xs font-medium text-slate-600">Mayorista Bs</span>
+                                <input
+                                  value={value}
+                                  onChange={(e) => setDrafts((d) => ({ ...d, [p.id]: e.target.value }))}
+                                  inputMode="decimal"
+                                  placeholder="vacío"
+                                  className={FIELD + ' w-28 py-1.5'}
+                                />
+                                {isDirty ? <span className="text-xs font-semibold text-amber-700">sin guardar</span> : null}
+                              </div>
+                            </li>
+                          );
+                        })}
+                      </ul>
+                    </div>
+                  ) : null}
+                </section>
+              );
+            })}
+          </div>
+        </section>
+
+        <section className="rounded-2xl bg-white p-4 shadow-sm">
+          <h2 className="text-lg font-bold text-slate-900">Links mayoristas</h2>
+          <p className="mt-1 text-xs text-slate-600">
+            Cada link es para una persona y se amarra a su primer dispositivo.
+          </p>
+
+          <div className="mt-3 flex gap-2">
+            <input value={name} onChange={(e) => setName(e.target.value)} placeholder="Nombre (ej. Celín)" maxLength={80} className={FIELD + ' flex-1'} />
+            <button onClick={create} disabled={busy || !name.trim()} className={BTN_ROSE + ' px-4'}>
+              Crear
+            </button>
+          </div>
+
+          {newLink ? (
+            <div className="mt-3 rounded-xl border border-emerald-300 bg-emerald-50 p-3">
+              <p className="text-xs font-semibold text-emerald-800">Link nuevo creado</p>
+              <p className="mt-2 break-all text-sm text-slate-800">{newLink}</p>
+              <button onClick={() => copy(newLink)} className={BTN_SKY + ' mt-2'}>Copiar link</button>
+            </div>
+          ) : null}
+
+          <ul className="mt-4 space-y-3">
+            {links.length === 0 ? <li className="text-sm text-slate-500">Aún no hay links.</li> : null}
+            {links.map((l) => (
+              <li key={l.id} className={'rounded-xl border border-l-4 p-3 ' + (l.active ? 'border-slate-200 border-l-emerald-500 bg-slate-50' : 'border-slate-200 border-l-red-400 bg-red-50/40')}>
+                <div className="flex items-center justify-between gap-2">
+                  <p className="font-semibold text-slate-900">{l.name}</p>
+                  <span className={'rounded-full px-2 py-0.5 text-xs font-semibold ' + (l.active ? 'bg-emerald-100 text-emerald-800' : 'bg-red-100 text-red-800')}>
+                    {l.active ? 'Activo' : 'Desactivado'}
+                  </span>
                 </div>
-              ) : null}
-            </section>
-          );
-        })}
-      </div>
-
-      <h2 className="mt-10 text-lg font-bold">Links mayoristas</h2>
-      <p className="mt-1 text-sm text-gray-400">
-        Cada link es para una persona y se amarra a su primer dispositivo.
-      </p>
-
-      <div className="mt-4 flex gap-2">
-        <input value={name} onChange={(e) => setName(e.target.value)} placeholder="Nombre (ej. Celín)" maxLength={80} className={field + ' flex-1'} />
-        <button onClick={create} disabled={busy || !name.trim()} className="rounded-xl bg-accent px-4 py-2 text-sm font-semibold text-white disabled:opacity-50">
-          Crear
-        </button>
-      </div>
-
-      {newLink ? (
-        <div className="mt-4 rounded-xl border border-emerald-500/40 p-3">
-          <p className="text-xs font-semibold text-emerald-300">Link nuevo. Cópialo ahora: no se vuelve a mostrar.</p>
-          <p className="mt-2 break-all text-sm">{newLink}</p>
-          <button onClick={() => copy(newLink)} className={btn + ' mt-2'}>Copiar link</button>
-        </div>
-      ) : null}
-
-      <ul className="mt-4 space-y-3">
-        {links.length === 0 ? <li className="text-sm text-gray-400">Aún no hay links.</li> : null}
-        {links.map((l) => (
-          <li key={l.id} className="rounded-xl border border-white/10 p-3">
-            <div className="flex items-center justify-between gap-2">
-              <p className="font-semibold">{l.name}</p>
-              <span className={'text-xs ' + (l.active ? 'text-emerald-300' : 'text-red-300')}>
-                {l.active ? 'Activo' : 'Desactivado'}
-              </span>
-            </div>
-            <p className="mt-1 text-xs text-gray-400">
-              {l.bound ? 'Dispositivo amarrado' : 'Sin usar todavía'}
-              {l.last_used_at ? ' · último uso: ' + new Date(l.last_used_at).toLocaleString('es-BO') : ''}
-            </p>
-            <div className="mt-3 flex flex-wrap gap-2">
-              <button className={btn} onClick={() => act(l.id, { action: 'active', active: !l.active })}>
-                {l.active ? 'Desactivar' : 'Activar'}
-              </button>
-              <button
-                className={btn}
-                disabled={!l.bound}
-                onClick={() => { if (window.confirm('¿Liberar el dispositivo de ' + l.name + '?')) act(l.id, { action: 'reset' }); }}
-              >
-                Resetear dispositivo
-              </button>
-            </div>
-          </li>
-        ))}
-      </ul>
-    </main>
+                <p className="mt-1 text-xs text-slate-600">
+                  <span className={'font-semibold ' + (l.bound ? 'text-sky-700' : 'text-slate-500')}>
+                    {l.bound ? 'Dispositivo amarrado' : 'Sin usar todavía'}
+                  </span>
+                  {l.last_used_at ? ' · último uso: ' + new Date(l.last_used_at).toLocaleString('es-BO') : ''}
+                </p>
+                <div className="mt-3 flex flex-wrap gap-2">
+                  {l.link ? (
+                    <button className={BTN_SKY} onClick={() => copy(l.link)}>Copiar link</button>
+                  ) : (
+                    <span className="self-center text-xs text-slate-500">Link antiguo: crea uno nuevo para poder copiarlo</span>
+                  )}
+                  <button className={BTN_LIGHT} onClick={() => act(l.id, { action: 'active', active: !l.active })}>
+                    {l.active ? 'Desactivar' : 'Activar'}
+                  </button>
+                  <button
+                    className={BTN_LIGHT}
+                    disabled={!l.bound}
+                    onClick={() => { if (window.confirm('¿Liberar el dispositivo de ' + l.name + '?')) act(l.id, { action: 'reset' }); }}
+                  >
+                    Resetear dispositivo
+                  </button>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </section>
+      </main>
+    </div>
   );
 }
