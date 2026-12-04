@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Search, Plus, Pencil, X, Package, AlertTriangle, Ban, RotateCcw, LayoutGrid, Tag, EyeOff, LogOut, Settings } from 'lucide-react';
+import { Search, Plus, Pencil, X, Package, AlertTriangle, Ban, RotateCcw, LayoutGrid, Tag, EyeOff, LogOut, Settings, Users } from 'lucide-react';
 import { fmt, stockInfo } from '../../lib/utils';
 import ProductFormModal from './ProductFormModal';
 import { Toaster, toast } from 'sonner';
@@ -243,6 +243,15 @@ export default function Admin() {
           aria-label="Ajustes"
         >
           <Settings size={18} />
+        </button>
+        <button
+          type="button"
+          onClick={() => router.push('/admin/mayorista')}
+          className="p-2 rounded-lg bg-white/5 text-gray-300"
+          title="Mayoristas"
+          aria-label="Mayoristas"
+        >
+          <Users size={18} />
         </button>
         </div>
       </header>
