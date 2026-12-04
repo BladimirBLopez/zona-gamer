@@ -17,6 +17,7 @@ const PRODUCT_KEYS = [
   'brand',
   'category',
   'price',
+  'wholesale_price',
   'stock',
   'colors',
   'description',
@@ -55,6 +56,10 @@ function parseProduct(input) {
   const colors = text(input.colors, 300);
   const description = text(input.description, 4000);
   const { price, stock, features } = input;
+  const wp = input.wholesale_price ?? null;
+  if (wp !== null && (typeof wp !== 'number' || !Number.isFinite(wp) || wp < 0 || wp > 10000000 || Math.abs(wp * 100 - Math.round(wp * 100)) > 0.000001)) {
+    return { error: 'Precio mayorista inválido' };
+  }
 
   if (
     !name ||
@@ -99,6 +104,7 @@ function parseProduct(input) {
       brand,
       category,
       price,
+      wholesale_price: wp,
       stock,
       colors,
       description,
@@ -311,6 +317,7 @@ export async function POST(request, { params }) {
           brand = ${product.brand},
           category = ${product.category},
           price = ${product.price},
+          wholesale_price = ${product.wholesale_price}::numeric,
           stock = ${product.stock},
           colors = ${product.colors},
           description = ${product.description},

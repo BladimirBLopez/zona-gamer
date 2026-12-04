@@ -69,6 +69,7 @@ export async function GET() {
         brand: p.brand,
         category: p.category,
         price: Number(p.price),
+        wholesalePrice: p.wholesale_price == null ? null : Number(p.wholesale_price),
         oldPrice: Number(p.old_price),
         stock: p.stock,
         colors: p.colors,

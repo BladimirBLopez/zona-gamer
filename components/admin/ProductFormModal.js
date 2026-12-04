@@ -14,7 +14,7 @@ const parseFeatures = (text) =>
 function initialForm(product, defaults = {}) {
   if (!product) {
     return {
-      name: defaults.name || '', brand: '', category: defaults.category || '', price: '', stock: '0',
+      name: defaults.name || '', brand: '', category: defaults.category || '', price: '', wholesale: '', stock: '0',
       colors: '', description: '', features: ''
     };
   }
@@ -24,6 +24,7 @@ function initialForm(product, defaults = {}) {
     brand: product.brand || '',
     category: product.category || '',
     price: String(product.price ?? ''),
+    wholesale: product.wholesalePrice == null ? '' : String(product.wholesalePrice),
     stock: String(product.stock ?? 0),
     colors: product.colors || '',
     description: product.description || '',
@@ -48,6 +49,7 @@ function validate(form, photoCount) {
   const name = form.name.trim();
   const brand = form.brand.trim();
   const price = form.price.trim().replace(',', '.');
+  const wholesale = form.wholesale.trim().replace(',', '.');
   const stock = form.stock.trim();
   const features = parseFeatures(form.features);
 
@@ -61,6 +63,10 @@ function validate(form, photoCount) {
 
   if (!/^\d+(\.\d{1,2})?$/.test(price) || Number(price) > 10000000) {
     e.price = 'Ingresa un precio válido (máximo 2 decimales).';
+  }
+
+  if (wholesale && (!/^\d+(\.\d{1,2})?$/.test(wholesale) || Number(wholesale) > 10000000)) {
+    e.wholesale = 'Precio mayorista inválido (máximo 2 decimales) o déjalo vacío.';
   }
 
   if (!/^\d+$/.test(stock) || Number(stock) > 1000000) {
@@ -294,6 +300,7 @@ export default function ProductFormModal({
       brand: form.brand.trim(),
       category: form.category,
       price: Number(form.price.trim().replace(',', '.')),
+      wholesale_price: form.wholesale.trim() ? Number(form.wholesale.trim().replace(',', '.')) : null,
       stock: Number(form.stock.trim()),
       colors: form.colors.trim(),
       description: form.description.trim(),
@@ -537,6 +544,15 @@ export default function ProductFormModal({
                 + Crear nueva categoría
               </button>
             )}
+          </Section>
+
+          <Section title="Precio por mayor (opcional)">
+            <Field id="zg-wholesale" label="Precio mayorista" error={shown.wholesale}>
+              <div className="relative">
+                <span className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-sm text-gray-400">Bs</span>
+                <input id="zg-wholesale" className={fieldClass + ' pl-10'} value={form.wholesale} onChange={change('wholesale')} inputMode="decimal" disabled={busy} autoComplete="off" placeholder="Vacío = sin precio por mayor" />
+              </div>
+            </Field>
           </Section>
 
           <Section title="Precio y existencias">

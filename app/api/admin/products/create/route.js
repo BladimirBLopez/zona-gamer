@@ -91,7 +91,7 @@ export async function POST(request) {
 
     const allowed = new Set([
       'name', 'brand', 'category', 'price', 'stock',
-      'colors', 'description', 'features', 'image', 'images'
+      'colors', 'description', 'features', 'image', 'images', 'wholesale_price'
     ]);
 
     if (Object.keys(data).some((key) => !allowed.has(key))) {
@@ -108,6 +108,10 @@ export async function POST(request) {
     const price = data.price;
     const stock = data.stock;
     const features = data.features ?? [];
+    const wp = data.wholesale_price ?? null;
+    if (wp !== null && (typeof wp !== 'number' || !Number.isFinite(wp) || wp < 0 || wp > 10000000 || Math.abs(wp * 100 - Math.round(wp * 100)) > 0.000001)) {
+      return fail('Precio mayorista inválido', 400);
+    }
 
     if (!name || !brand || !category) {
       return fail('Nombre, marca y categoría son obligatorios', 400);
@@ -190,6 +194,7 @@ export async function POST(request) {
           brand,
           category,
           price,
+          wholesale_price,
           stock,
           colors,
           description,
@@ -202,6 +207,7 @@ export async function POST(request) {
           ${brand},
           ${category},
           ${price},
+          ${wp}::numeric,
           ${stock},
           ${colors},
           ${description},

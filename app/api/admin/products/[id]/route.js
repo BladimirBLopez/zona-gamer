@@ -227,7 +227,7 @@ export async function POST(request, { params }) {
 
     const allowed = new Set([
       'action', 'name', 'brand', 'category', 'price',
-      'stock', 'colors', 'description', 'features', 'image'
+      'stock', 'colors', 'description', 'features', 'image', 'wholesale_price'
     ]);
     if (Object.keys(data).some((key) => !allowed.has(key))) {
       return errorResponse('Campos no permitidos', 400);
@@ -246,6 +246,10 @@ export async function POST(request, { params }) {
     const colors = field(data.colors, 300);
     const description = field(data.description, 4000);
     const { price, stock, features } = data;
+    const wp = data.wholesale_price ?? null;
+    if (wp !== null && (typeof wp !== 'number' || !Number.isFinite(wp) || wp < 0 || wp > 10000000 || Math.abs(wp * 100 - Math.round(wp * 100)) > 0.000001)) {
+      return errorResponse('Precio mayorista inválido', 400);
+    }
     const image = data.image ?? null;
 
     if (!name || !brand || !category ||
@@ -311,6 +315,7 @@ export async function POST(request, { params }) {
           brand = ${brand},
           category = ${category},
           price = ${price},
+          wholesale_price = ${wp}::numeric,
           stock = ${stock},
           colors = ${colors},
           description = ${description},
