@@ -300,7 +300,7 @@ export default function ProductFormModal({
       brand: form.brand.trim(),
       category: form.category,
       price: Number(form.price.trim().replace(',', '.')),
-      wholesale_price: form.wholesale.trim() ? Number(form.wholesale.trim().replace(',', '.')) : null,
+      ...(form.wholesale.trim() !== String(product?.wholesalePrice ?? '') ? { wholesale_price: form.wholesale.trim() ? Number(form.wholesale.trim().replace(',', '.')) : null } : {}),
       stock: Number(form.stock.trim()),
       colors: form.colors.trim(),
       description: form.description.trim(),

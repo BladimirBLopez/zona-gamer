@@ -91,7 +91,7 @@ export default function WholesaleModule() {
     const t = q.trim().toLowerCase();
     const map = new Map();
     for (const p of products) {
-      if (missing && p.wholesale_price != null) continue;
+      if (missing && p.wholesale_price != null && !(p.id in drafts)) continue;
       if (t && !(p.name + ' ' + (p.brand || '')).toLowerCase().includes(t)) continue;
       const c = p.category || 'Sin categoría';
       if (!map.has(c)) map.set(c, []);
@@ -130,26 +130,24 @@ export default function WholesaleModule() {
     setMsg(count ? `Se rellenaron ${count} precios con ${n}% menos. Revisa y toca Guardar cambios.` : 'No había productos vacíos en esta categoría.');
   };
 
-  const saveCat = async (cat, items) => {
+    const saveCat = async (cat, items) => {
     const dirty = dirtyOf(items);
+    const payload = [];
     for (const p of dirty) {
       const raw = String(drafts[p.id]).trim().replace(',', '.');
       if (raw && !PRICE_RE.test(raw)) { setMsg('Precio inválido en ' + p.name + ' (máximo 2 decimales)'); return; }
+      if (raw && Number(p.price) > 0 && Number(raw) > Number(p.price)) { setMsg('El mayorista de ' + p.name + ' es mayor que el precio público (Bs ' + Number(p.price) + '). Corrígelo.'); return; }
+      payload.push({ id: p.id, wholesale_price: raw ? Number(raw) : null });
     }
+    if (payload.length === 0) return;
     setSavingCat(cat); setMsg('');
-    let saved = 0;
     try {
-      for (const p of dirty) {
-        const raw = String(drafts[p.id]).trim().replace(',', '.');
-        await call('/api/admin/wholesale-prices', 'PATCH', { id: p.id, wholesale_price: raw ? Number(raw) : null });
-        saved += 1;
-        setDrafts((d) => { const n = { ...d }; delete n[p.id]; return n; });
-      }
+      const j = await call('/api/admin/wholesale-prices', 'PATCH', { items: payload });
+      setDrafts((d) => { const n = { ...d }; for (const it of payload) delete n[it.id]; return n; });
       await loadProducts();
-      setMsg(`Guardados ${saved} precios en ${cat}`);
+      setMsg('Guardados ' + j.saved + ' precios en ' + cat);
     } catch (e) {
-      await loadProducts();
-      setMsg(`Se guardaron ${saved} de ${dirty.length}. Error: ${e.message}`);
+      setMsg('No se guardó nada. Error: ' + e.message);
     }
     setSavingCat(null);
   };

@@ -56,6 +56,7 @@ function parseProduct(input) {
   const colors = text(input.colors, 300);
   const description = text(input.description, 4000);
   const { price, stock, features } = input;
+  const hasWp = Object.hasOwn(input, 'wholesale_price');
   const wp = input.wholesale_price ?? null;
   if (wp !== null && (typeof wp !== 'number' || !Number.isFinite(wp) || wp < 0 || wp > 10000000 || Math.abs(wp * 100 - Math.round(wp * 100)) > 0.000001)) {
     return { error: 'Precio mayorista inválido' };
@@ -105,6 +106,7 @@ function parseProduct(input) {
       category,
       price,
       wholesale_price: wp,
+      hasWp,
       stock,
       colors,
       description,
@@ -317,7 +319,7 @@ export async function POST(request, { params }) {
           brand = ${product.brand},
           category = ${product.category},
           price = ${product.price},
-          wholesale_price = ${product.wholesale_price}::numeric,
+          wholesale_price = CASE WHEN ${product.hasWp} THEN ${product.wholesale_price}::numeric ELSE wholesale_price END,
           stock = ${product.stock},
           colors = ${product.colors},
           description = ${product.description},
