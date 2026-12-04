@@ -5,6 +5,8 @@ import { getSql } from '../../lib/db';
 import { getWholesaleAccess } from '../../lib/wholesale';
 import { waLink, fmt } from '../../lib/utils';
 import { config } from '../../data/config';
+import { getSiteSettings } from '../../lib/settings';
+import WhatsAppIcon from '../../components/WhatsAppIcon';
 
 export const dynamic = 'force-dynamic';
 
@@ -36,6 +38,29 @@ export default async function MayoristaPage() {
     ORDER BY p.sort_order, p.id
   `;
 
+  const settings = await getSiteSettings();
+  const ORDER = [
+    'Sillas gamer', 'Sillones gamer', 'Mesas Cougar', 'Mousepads',
+    'Accesorios gamer', 'Cámaras', 'Proyectores',
+  ];
+  const slug = (t) =>
+    String(t).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+      .replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+  const titleOf = (p) =>
+    p.brand && p.name.toLowerCase().startsWith(p.brand.toLowerCase() + ' ')
+      ? p.name.slice(p.brand.length + 1)
+      : p.name;
+  const byCat = new Map();
+  for (const p of products) {
+    const c = p.category || 'Otros';
+    if (!byCat.has(c)) byCat.set(c, []);
+    byCat.get(c).push(p);
+  }
+  const groups = [
+    ...ORDER.filter((c) => byCat.has(c)),
+    ...[...byCat.keys()].filter((c) => !ORDER.includes(c)),
+  ].map((c) => [c, byCat.get(c)]);
+
   return (
     <main>
       <Header />
@@ -53,33 +78,79 @@ export default async function MayoristaPage() {
         {products.length === 0 ? (
           <p className="mt-10 text-gray-400">Por ahora no hay productos en la lista.</p>
         ) : (
-          <div className="mt-8 grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-4">
-            {products.map((p) => (
-              <div key={p.id} className="flex flex-col overflow-hidden rounded-2xl border border-white/10">
-                {p.image ? (
-                  <img src={small(p.image)} alt={p.name} loading="lazy" className="aspect-square w-full object-cover" />
-                ) : null}
-                <div className="flex flex-1 flex-col p-3">
-                  <p className="text-xs text-gray-400">{p.brand}</p>
-                  <h2 className="mt-1 text-sm font-semibold">{p.name}</h2>
-                  <p className="mt-2 text-lg font-bold text-accent">
-                    Bs {fmt(Number(p.wholesale_price))}
-                  </p>
-                  {p.stock <= 0 ? (
-                    <p className="mt-1 text-xs text-gray-400">Sin stock</p>
-                  ) : null}
-                  <a
-                    href={waLink(`Hola ${config.name}, soy mayorista (${access.name}). Quiero pedir: ${p.name}`)}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="mt-3 block rounded-xl bg-accent px-3 py-2 text-center text-sm font-semibold text-white"
-                  >
-                    Pedir por WhatsApp
-                  </a>
+          <>
+            <nav className="-mx-4 mt-8 flex gap-2 overflow-x-auto px-4 pb-2">
+              {groups.map(([cat, items]) => (
+                <a
+                  key={cat}
+                  href={`#${slug(cat)}`}
+                  className="glass shrink-0 rounded-full px-4 py-2 text-sm font-medium transition hover:border-accent/50"
+                >
+                  {cat} <span className="text-gray-500">{items.length}</span>
+                </a>
+              ))}
+            </nav>
+
+            {groups.map(([cat, items]) => (
+              <section key={cat} id={slug(cat)} className="mt-10 scroll-mt-28">
+                <div className="flex items-end justify-between gap-3">
+                  <h2 className="font-display text-xl font-bold sm:text-2xl">{cat}</h2>
+                  <span className="text-sm text-gray-400">
+                    {items.length} {items.length === 1 ? 'producto' : 'productos'}
+                  </span>
                 </div>
-              </div>
+                <div className="mt-4 grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 lg:grid-cols-4">
+                  {items.map((p) => (
+                    <article key={p.id} className="glass flex h-full flex-col overflow-hidden rounded-2xl">
+                      <div className="relative aspect-square w-full overflow-hidden bg-[#f1f1f4] sm:aspect-[4/3]">
+                        {p.image ? (
+                          <img
+                            src={small(p.image)}
+                            alt={p.name}
+                            loading="lazy"
+                            className="h-full w-full scale-[1.1] object-contain"
+                          />
+                        ) : null}
+                        {p.stock <= 0 ? (
+                          <span className="absolute left-2 top-2 rounded-full bg-black/70 px-2.5 py-0.5 text-[11px] font-bold text-white">
+                            Sin stock
+                          </span>
+                        ) : null}
+                      </div>
+                      <div className="flex flex-1 flex-col p-3 sm:p-4">
+                        <span className="text-[11px] font-semibold uppercase tracking-[0.15em] text-neon">
+                          {p.brand}
+                        </span>
+                        <h3 className="mt-1 line-clamp-2 text-sm font-semibold leading-snug sm:text-base">
+                          {titleOf(p)}
+                        </h3>
+                        <div className="mt-auto pt-3">
+                          <span className="block text-[11px] font-semibold uppercase tracking-wider text-gray-400">
+                            Precio mayorista
+                          </span>
+                          <span className="text-lg font-extrabold sm:text-xl">
+                            Bs {fmt(Number(p.wholesale_price))}
+                          </span>
+                        </div>
+                        <a
+                          href={waLink(
+                            `Hola ${config.name}, soy mayorista (${access.name}). Quiero pedir: ${p.name}`,
+                            settings.whatsapp
+                          )}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="mt-3 flex items-center justify-center gap-2 rounded-xl bg-[#25D366] py-2.5 text-sm font-semibold text-white transition hover:opacity-90"
+                        >
+                          <WhatsAppIcon size={18} />
+                          Pedir por WhatsApp
+                        </a>
+                      </div>
+                    </article>
+                  ))}
+                </div>
+              </section>
             ))}
-          </div>
+          </>
         )}
       </div>
       <Footer />
