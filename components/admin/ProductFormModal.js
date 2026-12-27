@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { X, Loader2, Minus, Plus } from 'lucide-react';
+import { X, Loader2, Minus, Plus, Trash2 } from 'lucide-react';
 import PhotoManager from './PhotoManager';
 import { uploadPhoto } from './photo-tools';
 
@@ -183,6 +183,7 @@ export default function ProductFormModal({
   const [submitted, setSubmitted] = useState(false);
   const [formError, setFormError] = useState('');
   const [otherBrand, setOtherBrand] = useState(false);
+  const [confirmDelete, setConfirmDelete] = useState(false);
 
   const bodyRef = useRef(null);
   const seenCategory = useRef(createdCategory);
@@ -276,6 +277,33 @@ export default function ProductFormModal({
     }
 
     onClose();
+  }
+
+  async function removeProduct() {
+    if (busy || submittingRef.current) return;
+    submittingRef.current = true;
+    setFormError('');
+    setStep('delete');
+
+    try {
+      const response = await fetch(`/api/admin/products/${product.id}`, {
+        method: 'DELETE',
+        credentials: 'same-origin'
+      });
+      const result = await response.json().catch(() => ({}));
+
+      if (!response.ok || !result.ok) {
+        throw new Error(result.error || 'No se pudo eliminar el producto.');
+      }
+
+      await onSaved(`Producto "${product.name}" eliminado.`);
+    } catch (error) {
+      setFormError(error.message || 'No se pudo eliminar el producto.');
+      setConfirmDelete(false);
+    } finally {
+      submittingRef.current = false;
+      setStep('');
+    }
   }
 
   async function submit(event) {
@@ -413,7 +441,7 @@ export default function ProductFormModal({
         role="dialog"
         aria-modal="true"
         aria-label={isEdit ? 'Editar producto' : 'Nuevo producto'}
-        className="flex h-[94dvh] w-full flex-col rounded-t-2xl border border-white/10 bg-card text-gray-100 sm:h-auto sm:max-h-[90vh] sm:max-w-xl sm:rounded-2xl"
+        className="flex h-[94dvh] w-full flex-col rounded-t-2xl border border-white/10 bg-card text-gray-100 sm:h-auto sm:max-h-[90vh] sm:max-w-xl sm:rounded-2xl lg:max-w-5xl"
       >
         <div className="flex items-center justify-between gap-3 border-b border-white/10 px-4 py-3">
           <div className="min-w-0">
@@ -437,8 +465,9 @@ export default function ProductFormModal({
 
         <div
           ref={bodyRef}
-          className="min-h-0 flex-1 space-y-3 overflow-y-auto px-4 py-4"
+          className="min-h-0 flex-1 space-y-3 overflow-y-auto px-4 py-4 lg:grid lg:grid-cols-2 lg:items-start lg:gap-4 lg:space-y-0 lg:px-6"
         >
+          <div className="space-y-3">
           <Section
             title="Fotografías"
             subtitle="La primera es la portada. Ordénalas con el ícono ⠿ o las flechas."
@@ -546,15 +575,9 @@ export default function ProductFormModal({
             )}
           </Section>
 
-          <Section title="Precio por mayor (opcional)">
-            <Field id="zg-wholesale" label="Precio mayorista" error={shown.wholesale}>
-              <div className="relative">
-                <span className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-sm text-gray-400">Bs</span>
-                <input id="zg-wholesale" className={fieldClass + ' pl-10'} value={form.wholesale} onChange={change('wholesale')} inputMode="decimal" disabled={busy} autoComplete="off" placeholder="Vacío = sin precio por mayor" />
-              </div>
-            </Field>
-          </Section>
+          </div>
 
+          <div className="space-y-3">
           <Section title="Precio y existencias">
             <div className="grid grid-cols-2 gap-3">
               <Field id="zg-price" label="Precio" required error={shown.price}>
@@ -612,6 +635,13 @@ export default function ProductFormModal({
                 </div>
               </Field>
             </div>
+
+            <Field id="zg-wholesale" label="Precio mayorista" error={shown.wholesale}>
+              <div className="relative">
+                <span className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-sm text-gray-400">Bs</span>
+                <input id="zg-wholesale" className={fieldClass + ' pl-10'} value={form.wholesale} onChange={change('wholesale')} inputMode="decimal" disabled={busy} autoComplete="off" placeholder="Vacío = sin precio por mayor" />
+              </div>
+            </Field>
 
             <p className="text-[11px] text-gray-500">
               Con precio 0 la tienda muestra «Consultar».
@@ -672,6 +702,7 @@ export default function ProductFormModal({
               />
             </Field>
           </Section>
+          </div>
         </div>
 
         <div className="space-y-2 border-t border-white/10 px-4 pt-3 pb-[max(1rem,env(safe-area-inset-bottom))]">
@@ -684,7 +715,22 @@ export default function ProductFormModal({
             </p>
           )}
 
+          {confirmDelete && (
+            <div role="alert" className="space-y-3 rounded-xl border border-red-400/30 bg-red-500/10 p-3 text-sm text-red-200">
+              <p>¿Eliminar <b>{product.name}</b> para siempre? No se puede deshacer. Si solo quieres sacarlo de la tienda, usa el interruptor «Oculto».</p>
+              <div className="flex justify-end gap-2">
+                <button type="button" onClick={() => setConfirmDelete(false)} disabled={busy} className="rounded-lg border border-white/15 px-4 py-2 font-semibold">No, conservar</button>
+                <button type="button" onClick={removeProduct} disabled={busy} className="adm-danger rounded-lg px-4 py-2 font-semibold">{step === 'delete' ? 'Eliminando...' : 'Sí, eliminar'}</button>
+              </div>
+            </div>
+          )}
+
           <div className="flex gap-2">
+            {isEdit && (
+              <button type="button" onClick={() => setConfirmDelete(true)} disabled={busy} aria-label="Eliminar producto" className="flex items-center gap-2 rounded-xl border border-red-400/30 px-3 py-3 text-sm font-semibold text-red-400 disabled:opacity-50">
+                <Trash2 size={16} /> <span className="hidden sm:inline">Eliminar</span>
+              </button>
+            )}
             <button
               type="button"
               onClick={requestClose}

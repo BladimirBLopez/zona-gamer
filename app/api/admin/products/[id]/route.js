@@ -373,3 +373,39 @@ export async function POST(request, { params }) {
     return errorResponse('No se pudo guardar el producto', 500);
   }
 }
+
+// Borrado definitivo: producto y sus filas de fotos, todo o nada.
+export async function DELETE(request, { params }) {
+  try {
+    if (!(await hasAdminSession())) {
+      return errorResponse('No autorizado', 401);
+    }
+    if (!sameOrigin(request)) {
+      return errorResponse('Origen no permitido', 403);
+    }
+
+    const { id: rawId } = await params;
+    const id = Number(rawId);
+    if (!/^[1-9]\d*$/.test(rawId) || !Number.isSafeInteger(id)) {
+      return errorResponse('ID inválido', 400);
+    }
+
+    const sql = getSql();
+    const [, deleted] = await sql.transaction([
+      sql`DELETE FROM product_images WHERE product_id = ${id}`,
+      sql`DELETE FROM products WHERE id = ${id} RETURNING id`
+    ]);
+
+    if (!deleted.length) {
+      return errorResponse('Producto no encontrado', 404);
+    }
+
+    return NextResponse.json(
+      { ok: true },
+      { headers: { 'Cache-Control': 'no-store' } }
+    );
+  } catch (error) {
+    console.error('Error eliminando producto:', error?.code || error?.name);
+    return errorResponse('No se pudo eliminar el producto', 500);
+  }
+}
