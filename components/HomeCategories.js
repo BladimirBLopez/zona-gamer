@@ -40,29 +40,29 @@ export default function HomeCategories({ products }) {
         </Link>
       </div>
 
-      <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+      <div className="mt-6 grid grid-cols-3 gap-2 sm:gap-4 lg:grid-cols-5">
         {cards.map((c) => (
           <Link
             key={c.name}
             href={`/catalogo?categoria=${encodeURIComponent(c.name)}`}
             className="glass group overflow-hidden rounded-2xl transition hover:border-accent/60"
           >
-            <div className="flex aspect-[4/3] items-center justify-center bg-[#f1f1f4]">
+            <div className="flex aspect-square items-center justify-center bg-white">
               {c.image ? (
                 <img
                   src={optImg(c.image, 600)}
                   alt={`Explorar ${c.name}`}
                   loading="lazy"
-                  className="h-full w-full object-contain p-3 transition duration-300 group-hover:scale-105"
+                  className="h-full w-full object-contain p-2 transition duration-300 group-hover:scale-105"
                 />
               ) : null}
             </div>
-            <div className="p-3 sm:p-4">
-              <h3 className="text-sm font-bold sm:text-base">
+            <div className="p-2 text-center sm:p-3">
+              <h3 className="text-xs font-bold leading-tight sm:text-sm">
                 {c.name}
               </h3>
               <p className="mt-1 text-xs text-gray-400">
-                {c.count} productos · Explorar →
+                {c.count} {c.count === 1 ? 'producto' : 'productos'}
               </p>
             </div>
           </Link>

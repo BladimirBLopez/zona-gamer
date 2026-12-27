@@ -85,18 +85,12 @@ export default function Catalog({
   };
 
   return (
-    <section id="catalogo" className="mx-auto max-w-7xl scroll-mt-28 px-4 py-12">
-      <div className="flex flex-col gap-1 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-accent">Catálogo</p>
-          <h2 className="mt-1 font-display text-2xl font-bold sm:text-3xl">Todos los productos</h2>
-        </div>
-        <p className="text-sm text-gray-400">
-          {list.length} {list.length === 1 ? 'producto' : 'productos'}
-        </p>
-      </div>
+    <section id="catalogo" className="mx-auto max-w-7xl scroll-mt-28 px-4 py-6">
+      <p className="text-sm text-gray-400">
+        {list.length} {list.length === 1 ? 'producto' : 'productos'}
+      </p>
 
-      <div className="mt-6 flex flex-col gap-3 sm:flex-row">
+      <div className="mt-3 flex flex-col gap-3 sm:flex-row">
         <div className="glass flex flex-1 items-center gap-2 rounded-xl px-3">
           <Search size={18} className="shrink-0 text-gray-400" />
           <input
@@ -167,8 +161,8 @@ export default function Catalog({
         </div>
       ) : (
         <div className="mt-6 grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-3 xl:grid-cols-4">
-          {shown.map((p, i) => (
-            <ProductCard key={p.id} p={p} i={i} />
+          {shown.map((p) => (
+            <ProductCard key={p.id} p={p} />
           ))}
         </div>
       )}
