@@ -2,12 +2,13 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { LockKeyhole, LogIn } from 'lucide-react';
+import { LockKeyhole, LogIn, Eye, EyeOff } from 'lucide-react';
 
 export default function AdminLoginPage() {
   const router = useRouter();
 
   const [password, setPassword] = useState('');
+  const [show, setShow] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
 
@@ -72,17 +73,28 @@ export default function AdminLoginPage() {
           >
             Contraseña
           </label>
+          <div className="relative">
           <input
             id="admin-password"
-            type="password"
+            type={show ? 'text' : 'password'}
             required
             maxLength={256}
             autoComplete="current-password"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
-            className="w-full rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-sm outline-none focus:border-accent"
+            className="w-full rounded-xl border border-white/10 bg-white/5 py-3 pl-4 pr-12 text-sm outline-none focus:border-accent"
             placeholder="Tu contraseña"
           />
+          <button
+            type="button"
+            onClick={() => setShow(!show)}
+            aria-label={show ? 'Ocultar clave' : 'Mostrar clave'}
+            aria-pressed={show}
+            className="absolute inset-y-0 right-0 flex w-12 items-center justify-center text-gray-400"
+          >
+            {show ? <EyeOff size={20} /> : <Eye size={20} />}
+          </button>
+          </div>
         </div>
 
         {error && (
