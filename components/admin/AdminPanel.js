@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Search, Plus, Pencil, X, Package, AlertTriangle, Ban, RotateCcw, LayoutGrid, Tag, EyeOff, LogOut, Settings, Users } from 'lucide-react';
+import { Search, Plus, Pencil, X, Package, AlertTriangle, Ban, RotateCcw, LayoutGrid, Tag, EyeOff, LogOut, Settings, Users, Store } from 'lucide-react';
 import { fmt, stockInfo } from '../../lib/utils';
 import ProductFormModal from './ProductFormModal';
 import { Toaster, toast } from 'sonner';
@@ -215,11 +215,26 @@ export default function Admin() {
   const input = 'w-full rounded-lg bg-white/5 border border-white/10 px-3 py-2 text-sm outline-none focus:border-accent';
 
   return (
-    <main className="admin-ui min-h-screen bg-bg text-gray-100 pb-28">
-      <header className="bg-bg border-b border-white/10 px-4 py-3 flex items-center justify-between">
+    <main className="admin-ui min-h-screen bg-bg text-gray-100 pb-28 lg:pb-10 lg:pl-64">
+      <aside className="adm-side hidden lg:flex" aria-label="Menú del panel">
+        <div className="adm-brand">
+          <img src="/logo.webp" alt="Zona Gamer" className="h-12 w-auto" />
+          <span>Panel de control</span>
+        </div>
+        <p className="adm-group">Catálogo</p>
+        <button type="button" aria-current="page" className="adm-link"><Package size={18} /> Productos</button>
+        <button type="button" onClick={openCategories} className="adm-link"><Tag size={18} /> Categorías</button>
+        <button type="button" onClick={() => router.push('/admin/mayorista')} className="adm-link"><Users size={18} /> Mayoristas</button>
+        <p className="adm-group">Tienda</p>
+        <button type="button" onClick={() => setShowSettings(true)} className="adm-link"><Settings size={18} /> Ajustes</button>
+        <a href="/" target="_blank" rel="noopener noreferrer" className="adm-link"><Store size={18} /> Ver tienda</a>
+        <button type="button" onClick={logout} disabled={loggingOut} className="adm-link mt-auto"><LogOut size={18} /> {loggingOut ? 'Saliendo' : 'Cerrar sesión'}</button>
+      </aside>
+      <header className="bg-bg border-b border-white/10 px-4 py-3 flex items-center justify-between lg:px-8 lg:py-5">
         <div>
-          <h1 className="font-display text-lg font-bold">
-            Panel <span className="text-neon">Zona Gamer</span>
+          <h1 className="font-display text-lg font-bold lg:text-2xl">
+            <span className="lg:hidden">Panel <span className="text-neon">Zona Gamer</span></span>
+            <span className="hidden lg:inline">Productos</span>
           </h1>
           <p className="text-[11px] text-gray-400">
             Administración de productos
@@ -238,7 +253,7 @@ export default function Admin() {
         <button
           type="button"
           onClick={() => setShowSettings(true)}
-          className="p-2 rounded-lg bg-white/5 text-gray-300"
+          className="p-2 rounded-lg bg-white/5 text-gray-300 lg:hidden"
           title="Ajustes"
           aria-label="Ajustes"
         >
@@ -247,16 +262,19 @@ export default function Admin() {
         <button
           type="button"
           onClick={() => router.push('/admin/mayorista')}
-          className="p-2 rounded-lg bg-white/5 text-gray-300"
+          className="p-2 rounded-lg bg-white/5 text-gray-300 lg:hidden"
           title="Mayoristas"
           aria-label="Mayoristas"
         >
           <Users size={18} />
         </button>
+        <button type="button" onClick={openNew} disabled={loading || Boolean(error)} className="hidden items-center gap-2 rounded-lg bg-accent px-4 py-2.5 text-sm font-bold text-white disabled:opacity-40 lg:flex">
+          <Plus size={18} /> Nuevo producto
+        </button>
         </div>
       </header>
 
-      <section className="px-4 pt-4 grid grid-cols-2 gap-2 sm:grid-cols-4">
+      <section className="px-4 pt-4 grid grid-cols-2 gap-2 sm:grid-cols-4 lg:gap-4 lg:px-8 lg:pt-6">
         {[
           { k: 'all', l: 'Productos', v: stats.total, i: Package, c: 'text-neon', t: 'bg-accent/10' },
           { k: 'low', l: 'Pocas unid.', v: stats.low, i: AlertTriangle, c: 'text-amber-300', t: 'bg-amber-500/10' },
@@ -279,7 +297,7 @@ export default function Admin() {
         ))}
       </section>
 
-      <section className="sticky top-0 z-10 bg-bg/95 backdrop-blur border-b border-white/10 px-4 pt-3 pb-2 space-y-2">
+      <section className="sticky top-0 z-10 bg-bg/95 backdrop-blur border-b border-white/10 px-4 pt-3 pb-2 space-y-2 lg:px-8 lg:pt-4">
         <div className="relative">
           <Search size={16} className="absolute left-3 top-2.5 text-gray-500" />
           {q && (
@@ -299,7 +317,7 @@ export default function Admin() {
             className={input + ' pl-9 pr-9'}
           />
         </div>
-        <div className="flex gap-2 overflow-x-auto no-scrollbar">
+        <div className="flex gap-2 overflow-x-auto no-scrollbar lg:flex-wrap">
           {['Todas', ...catsByCount].map((c) => (
             <button
               key={c}
@@ -319,7 +337,7 @@ export default function Admin() {
         </div>
       </section>
 
-      <section className="px-4 pt-3 space-y-2">
+      <section className="px-4 pt-3 space-y-2 lg:px-8 lg:space-y-0">
         {error && (
           <div className="rounded-xl border border-red-400/30 bg-red-500/10 p-4 text-sm text-red-200">
             <p>{error}</p>
@@ -357,6 +375,16 @@ export default function Admin() {
             )}
           </div>
         )}
+        {!loading && !error && list.length > 0 && (
+          <div className="adm-head hidden lg:flex">
+            <span className="flex-1">Producto</span>
+            <span className="w-40">Categoría</span>
+            <span className="w-28">Precio</span>
+            <span className="w-28">Stock</span>
+            <span className="w-[14px]" />
+            <span className="w-14 text-center">Estado</span>
+          </div>
+        )}
         {!loading && !error && list.slice(0, limit).map((p) => {
           const s = stockInfo(p.stock);
           const visible = p.active !== false;
@@ -365,7 +393,7 @@ export default function Admin() {
           return (
             <div
               key={p.id}
-              className={`flex items-center gap-3 rounded-2xl border bg-card p-2.5 transition-colors ${
+              className={`adm-row flex items-center gap-3 rounded-2xl border bg-card p-2.5 transition-colors ${
                 visible ? 'border-white/10' : 'border-amber-400/30'
               }`}
             >
@@ -388,7 +416,7 @@ export default function Admin() {
                   <span className="block truncate text-[11px] text-gray-400">
                     {p.brand} · {p.category}
                   </span>
-                  <span className="mt-0.5 flex items-center gap-2">
+                  <span className="mt-0.5 flex items-center gap-2 lg:hidden">
                     <span className="text-sm font-bold text-gray-100">
                       {p.price > 0 ? `Bs ${fmt(p.price)}` : 'Consultar'}
                     </span>
@@ -396,6 +424,11 @@ export default function Admin() {
                       {p.stock <= 0 ? 'Agotado' : `${p.stock} en stock`}
                     </span>
                   </span>
+                </span>
+                <span className="hidden w-40 shrink-0 truncate text-sm text-gray-400 lg:block">{p.category}</span>
+                <span className="hidden w-28 shrink-0 text-sm font-bold lg:block">{p.price > 0 ? `Bs ${fmt(p.price)}` : 'Consultar'}</span>
+                <span className="hidden w-28 shrink-0 lg:block">
+                  <span className={`rounded-full px-2.5 py-1 text-xs font-semibold ${s.cls}`}>{p.stock <= 0 ? 'Agotado' : `${p.stock} en stock`}</span>
                 </span>
                 <Pencil size={14} className="shrink-0 text-gray-500" />
               </button>
@@ -488,7 +521,7 @@ export default function Admin() {
 
       <nav
         aria-label="Navegación del panel"
-        className="fixed inset-x-0 bottom-0 z-20 border-t border-white/10 bg-bg/95 backdrop-blur"
+        className="fixed inset-x-0 bottom-0 z-20 border-t border-white/10 bg-bg/95 backdrop-blur lg:hidden"
         style={{ paddingBottom: 'env(safe-area-inset-bottom, 0px)' }}
       >
         <div className="mx-auto grid max-w-xl grid-cols-4 gap-1 px-2 py-1.5">
