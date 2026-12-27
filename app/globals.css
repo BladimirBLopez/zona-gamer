@@ -249,3 +249,13 @@ html body .admin-ui :is(input, textarea, select):focus { box-shadow: 0 0 0 3px r
 html body .admin-ui :is(input, textarea)::placeholder { color: #9ca3af; }
 html body .admin-ui form[role="dialog"] > div:last-child { background-color: #ffffff; border-top-color: #dcdfe5; }
 html body .admin-ui form[role="dialog"] > div:last-child button[type="button"] { background-color: #ffffff; }
+
+/* ===== Estilo de la tienda publica ===== */
+body:not(:has(.admin-ui)) { background: radial-gradient(900px 500px at 85% 0%, rgba(225,29,72,.14), transparent 70%), radial-gradient(700px 500px at 0% 40%, rgba(34,211,238,.07), transparent 70%), #07070a; }
+html[data-theme='light'] body:not(:has(.admin-ui)) { background: #f4f6fb; }
+body:not(:has(.admin-ui)) :is(h1, h2) { font-family: var(--font-body), system-ui, sans-serif; font-weight: 800; text-transform: uppercase; letter-spacing: -0.01em; }
+body:not(:has(.admin-ui)) a.bg-accent { text-transform: uppercase; letter-spacing: .03em; font-weight: 800; box-shadow: 0 10px 30px -12px rgba(225,29,72,.8); }
+body:not(:has(.admin-ui)) header.nav-surface { top: .5rem; width: calc(100% - 1rem); max-width: 80rem; margin: .5rem auto 0; border: 1px solid rgba(255,255,255,.1); border-radius: 1.25rem; }
+html[data-theme='light'] body:not(:has(.admin-ui)) header.nav-surface { border-color: rgba(15,23,42,.1); }
+.panel { width: calc(100% - 1.5rem); margin-top: 1.25rem; border: 1px solid rgba(255,255,255,.09); border-radius: 1.75rem; background: linear-gradient(160deg, rgba(20,24,40,.75), rgba(10,10,14,.75)); }
+html[data-theme='light'] .panel { border-color: rgba(15,23,42,.09); background: #fff; }

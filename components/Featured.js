@@ -18,11 +18,11 @@ export default function Featured({ products }) {
   const next = useCallback(() => emblaApi && emblaApi.scrollNext(), [emblaApi]);
 
   return (
-    <section className="mx-auto max-w-7xl px-4 py-12">
+    <section className="panel mx-auto max-w-7xl px-4 py-8 sm:px-8">
       <Reveal className="flex items-end justify-between gap-4">
         <div>
           <p className="text-xs font-semibold uppercase tracking-[0.2em] text-accent">Selección</p>
-          <h2 className="mt-1 font-display text-2xl font-bold sm:text-3xl">Productos destacados</h2>
+          <h2 className="mt-1 font-display text-2xl font-bold sm:text-3xl">Productos <span className="text-accent">destacados</span></h2>
         </div>
         <div className="hidden gap-2 sm:flex">
           <button type="button" onClick={prev} aria-label="Anterior" className="glass flex h-10 w-10 items-center justify-center rounded-xl transition hover:border-accent/50 active:scale-95">

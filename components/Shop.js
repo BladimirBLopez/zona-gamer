@@ -1,7 +1,6 @@
 'use client';
 import Link from 'next/link';
 import Hero from './Hero';
-import Anuncio from './Anuncio';
 import Presupuesto from './Presupuesto';
 import TrustBar from './TrustBar';
 import Mundos from './Mundos';
@@ -12,7 +11,6 @@ import HomeCategories from './HomeCategories';
 export default function Shop({ products }) {
   return (
     <>
-      <Anuncio />
       <Hero products={products} />
       <TrustBar />
       <Mundos products={products} />

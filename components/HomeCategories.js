@@ -22,14 +22,14 @@ export default function HomeCategories({ products }) {
     }))
     .filter((c) => c.count > 0);
   return (
-    <section className="mx-auto max-w-7xl px-4 py-12">
+    <section className="panel mx-auto max-w-7xl px-4 py-8 sm:px-8">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <p className="text-xs font-semibold uppercase tracking-[0.2em] text-accent">
             Encuentra lo que buscas
           </p>
           <h2 className="mt-1 font-display text-2xl font-bold sm:text-3xl">
-            Compra por categoría
+            Compra por <span className="text-accent">categoría</span>
           </h2>
         </div>
         <Link

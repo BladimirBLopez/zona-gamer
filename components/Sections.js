@@ -22,7 +22,7 @@ export function HowTo() {
     <section id="como-pedir" className="mx-auto max-w-6xl scroll-mt-24 px-4 py-14">
       <Reveal>
         <p className="text-xs font-semibold uppercase tracking-[0.2em] text-accent">Cómo comprar</p>
-        <h2 className="mt-1 font-display text-2xl font-bold sm:text-3xl">Así compras en tres pasos</h2>
+        <h2 className="mt-1 font-display text-2xl font-bold sm:text-3xl">Así compras en <span className="text-accent">tres pasos</span></h2>
       </Reveal>
       <div className="mt-8 grid gap-4 sm:grid-cols-3">
         {steps.map(({ Icon, t, d }, i) => (
@@ -49,7 +49,7 @@ export function Faq() {
     <section id="faq" className="mx-auto max-w-3xl scroll-mt-24 px-4 py-12">
       <Reveal>
         <p className="text-xs font-semibold uppercase tracking-[0.2em] text-accent">Antes de comprar</p>
-        <h2 className="mt-1 font-display text-2xl font-bold sm:text-3xl">Preguntas frecuentes</h2>
+        <h2 className="mt-1 font-display text-2xl font-bold sm:text-3xl">Preguntas <span className="text-accent">frecuentes</span></h2>
       </Reveal>
       <div className="mt-6 space-y-3">
         {faqs.map((f, i) => (
@@ -89,7 +89,7 @@ export function Support() {
     <section id="soporte" className="mx-auto max-w-4xl scroll-mt-24 px-4 py-14">
       <Reveal>
         <p className="text-xs font-semibold uppercase tracking-[0.2em] text-accent">Soporte</p>
-        <h2 className="mt-1 font-display text-2xl font-bold sm:text-3xl">Atención al cliente</h2>
+        <h2 className="mt-1 font-display text-2xl font-bold sm:text-3xl">Atención al <span className="text-accent">cliente</span></h2>
         {config.schedule ? <p className="mt-2 text-sm text-gray-400">{config.schedule}</p> : null}
       </Reveal>
       <Reveal className="mt-6">
@@ -127,7 +127,7 @@ export function Community() {
     <section id="comunidad" className="mx-auto max-w-4xl scroll-mt-24 px-4 py-12">
       <Reveal>
         <p className="text-xs font-semibold uppercase tracking-[0.2em] text-accent">Comunidad</p>
-        <h2 className="mt-1 font-display text-2xl font-bold sm:text-3xl">Nuestras redes</h2>
+        <h2 className="mt-1 font-display text-2xl font-bold sm:text-3xl">Nuestras <span className="text-accent">redes</span></h2>
         <p className="mt-2 max-w-xl text-sm text-gray-400">
           En nuestras redes publicamos novedades y productos de {config.name}.
         </p>
