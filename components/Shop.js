@@ -1,20 +1,14 @@
 'use client';
 import Link from 'next/link';
 import Hero from './Hero';
-import Showcase from './Showcase';
 import TrustBar from './TrustBar';
 import Featured from './Featured';
 import HomeCategories from './HomeCategories';
 
 export default function Shop({ products }) {
-  const goCatalog = () => {
-    window.location.assign('/catalogo');
-  };
-
   return (
     <>
-      <Hero onExplore={goCatalog} />
-      <Showcase products={products} />
+      <Hero products={products} />
       <TrustBar />
       <HomeCategories products={products} />
       <Featured products={products} />

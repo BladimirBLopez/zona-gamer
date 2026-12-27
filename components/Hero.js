@@ -1,112 +1,44 @@
-'use client';
-import { useEffect, useState } from 'react';
-import { AnimatePresence, motion } from 'framer-motion';
-import { Search, ArrowRight, Gamepad2, Headphones, Keyboard, Cpu } from 'lucide-react';
+import Link from 'next/link';
+import { ArrowRight } from 'lucide-react';
+import { optImg } from '../lib/img-url';
+import { waLink, fmt } from '../lib/utils';
+import WhatsAppIcon from './WhatsAppIcon';
 
-const headlines = [
-  ['Lleva tu setup ', 'al siguiente nivel'],
-  ['Equípate con ', 'productos gamer'],
-  ['Explora precios ', 'y productos'],
-  ['Pide fácil por ', 'WhatsApp'],
-  ['Asesoría directa ', 'antes de comprar'],
-];
-
-const floats = [
-  { Icon: Gamepad2, cls: 'left-[5%] top-14', delay: 0 },
-  { Icon: Headphones, cls: 'right-[6%] top-20', delay: 1 },
-  { Icon: Keyboard, cls: 'left-[9%] bottom-16', delay: 2 },
-  { Icon: Cpu, cls: 'right-[8%] bottom-14', delay: 0.5 },
-];
-
-const up = (delay) => ({
-  initial: { opacity: 0, y: 24 },
-  animate: { opacity: 1, y: 0 },
-  transition: { duration: 0.6, delay, ease: 'easeOut' },
-});
-
-export default function Hero({ q, setQ, onExplore }) {
-  const [i, setI] = useState(0);
-
-  useEffect(() => {
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    const t = setInterval(() => setI((v) => (v + 1) % headlines.length), 4500);
-    return () => clearInterval(t);
-  }, []);
-
-  const [a, b] = headlines[i];
-  const submit = (e) => {
-    e.preventDefault();
-    onExplore();
-  };
+export default function Hero({ products }) {
+  const star =
+    products.find((p) => p.id === 2 && p.image) ||
+    products.find((p) => p.category === 'Sillas gamer' && p.image);
 
   return (
-    <section id="inicio" className="relative scroll-mt-24 px-3 pt-5 sm:px-4 sm:pt-8">
-      <div className="relative mx-auto max-w-6xl overflow-hidden rounded-[2rem] border border-white/10 bg-card">
-        {floats.map(({ Icon, cls, delay }, n) => (
-          <motion.div
-            key={n}
-            className={`glass absolute hidden h-14 w-14 items-center justify-center rounded-2xl md:flex ${cls}`}
-            animate={{ y: [0, -14, 0] }}
-            transition={{ duration: 5, delay, repeat: Infinity, ease: 'easeInOut' }}
-          >
-            <Icon size={26} className="text-accent" />
-          </motion.div>
-        ))}
-
-        <div className="relative mx-auto max-w-3xl px-5 pb-10 pt-10 text-center sm:px-8 sm:pb-14 sm:pt-16">
-          <motion.span
-            {...up(0)}
-            className="glass inline-flex items-center gap-2 rounded-full px-4 py-1.5 text-xs font-semibold text-gray-200"
-          >
-            <span className="relative flex h-2 w-2">
-              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-accent opacity-75" />
-              <span className="relative inline-flex h-2 w-2 rounded-full bg-accent" />
-            </span>
-            Tienda gamer en Bolivia
-          </motion.span>
-
-          <div className="mt-6 flex min-h-[8rem] items-center justify-center sm:min-h-[12.5rem] lg:min-h-[10rem]">
-            <AnimatePresence mode="wait">
-              <motion.h1
-                key={i}
-                initial={{ opacity: 0, y: 16 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -16 }}
-                transition={{ duration: 0.4 }}
-                className="font-display text-4xl font-bold leading-[1.05] tracking-tight sm:text-6xl lg:text-7xl"
-              >
-                {a}
-                <span className="italic text-accent">{b}</span>
-              </motion.h1>
-            </AnimatePresence>
-          </div>
-
-          <div className="mt-3 flex justify-center gap-1.5">
-            {headlines.map((_, n) => (
-              <button
-                key={n}
-                type="button"
-                onClick={() => setI(n)}
-                aria-label={`Mensaje ${n + 1}`}
-                className={`h-1.5 rounded-full transition-all ${n === i ? 'w-6 bg-accent' : 'w-1.5 bg-gray-500/40'}`}
-              />
-            ))}
-          </div>
-
-          <motion.p {...up(0.2)} className="mx-auto mt-5 max-w-xl text-base text-gray-400 sm:text-lg">
-            Equipa tu setup gamer. Explora productos y consulta disponibilidad por WhatsApp.
-          </motion.p>
-
-          <motion.div {...up(0.3)} className="mt-8 flex justify-center">
-            <button
-              type="button"
-              onClick={onExplore}
-              className="flex items-center gap-2 rounded-xl bg-accent px-6 py-3 text-sm font-bold text-white transition hover:opacity-90 active:scale-95"
-            >
+    <section id="inicio" className="relative scroll-mt-24 px-3 pt-4 sm:px-4 sm:pt-8">
+      <div className="relative mx-auto grid max-w-7xl items-center gap-8 overflow-hidden rounded-3xl border border-white/10 bg-card px-5 py-8 sm:px-10 sm:py-12 lg:grid-cols-2">
+        <div aria-hidden="true" className="pointer-events-none absolute -right-24 -top-24 h-80 w-80 rounded-full bg-accent/25 blur-3xl" />
+        <div className="relative text-center lg:text-left">
+          <p className="text-xs font-semibold uppercase tracking-[0.25em] text-accent">Tienda gamer en Bolivia</p>
+          <h1 className="mt-3 font-display text-4xl font-bold leading-[1.05] tracking-tight sm:text-5xl lg:text-6xl">
+            Lleva tu setup <span className="text-accent">al siguiente nivel</span>
+          </h1>
+          <p className="mx-auto mt-4 max-w-md text-base text-gray-400 lg:mx-0">
+            Sillas gamer, accesorios y más. Elige tu producto y pídelo directo por WhatsApp.
+          </p>
+          <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:justify-center lg:justify-start">
+            <Link href="/catalogo" className="flex items-center justify-center gap-2 rounded-xl bg-accent px-6 py-3.5 text-sm font-bold text-white transition hover:opacity-90">
               Ver catálogo <ArrowRight size={16} />
-            </button>
-          </motion.div>
+            </Link>
+            <a href={waLink('Hola Zona Gamer, quiero asesoría')} target="_blank" rel="noopener noreferrer" className="glass flex items-center justify-center gap-2 rounded-xl px-6 py-3.5 text-sm font-bold">
+              <WhatsAppIcon size={18} /> Pedir asesoría
+            </a>
+          </div>
         </div>
+        {star ? (
+          <Link href={`/producto/${star.slug}`} className="relative mx-auto block w-full max-w-md overflow-hidden rounded-2xl bg-[#f1f1f4] text-slate-900">
+            <img src={optImg(star.image, 900)} alt={star.name} fetchPriority="high" className="aspect-square w-full object-contain p-3" />
+            <span className="flex items-center justify-between gap-3 bg-white px-4 py-3 text-sm font-semibold">
+              <span className="line-clamp-1">{star.name}</span>
+              <span className="shrink-0 font-extrabold">{star.price > 0 ? `Bs ${fmt(star.price)}` : 'Consultar'}</span>
+            </span>
+          </Link>
+        ) : null}
       </div>
     </section>
   );

@@ -1,19 +1,22 @@
 import { Headphones, PackageCheck, MessageCircle } from 'lucide-react';
 
 const items = [
-  { Icon: MessageCircle, text: 'Pedido directo por WhatsApp' },
-  { Icon: Headphones, text: 'Asesoría antes de comprar' },
-  { Icon: PackageCheck, text: 'Disponibilidad confirmada' },
+  { Icon: MessageCircle, title: 'Pedido directo', text: 'Por WhatsApp' },
+  { Icon: Headphones, title: 'Asesoría', text: 'Antes de comprar' },
+  { Icon: PackageCheck, title: 'Disponibilidad', text: 'Confirmada' },
 ];
 
 export default function TrustBar() {
   return (
-    <section className="border-y border-white/10 bg-white/[0.02]">
-      <ul className="no-scrollbar mx-auto flex max-w-7xl items-center gap-6 overflow-x-auto px-4 py-3 md:justify-center md:gap-10">
-        {items.map(({ Icon, text }) => (
-          <li key={text} className="flex shrink-0 items-center gap-2 text-xs font-medium text-gray-300 sm:text-sm">
-            <Icon size={16} className="text-accent" />
-            {text}
+    <section className="mx-auto max-w-7xl px-3 pt-4 sm:px-4">
+      <ul className="grid grid-cols-3 gap-2 sm:gap-4">
+        {items.map(({ Icon, title, text }) => (
+          <li key={title} className="glass flex flex-col items-center gap-2 rounded-2xl p-3 text-center sm:flex-row sm:p-4 sm:text-left">
+            <Icon size={22} className="shrink-0 text-accent" />
+            <span>
+              <span className="block text-xs font-bold sm:text-sm">{title}</span>
+              <span className="block text-[11px] text-gray-400 sm:text-xs">{text}</span>
+            </span>
           </li>
         ))}
       </ul>
