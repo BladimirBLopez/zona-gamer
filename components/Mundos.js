@@ -37,7 +37,7 @@ export default function Mundos({ products }) {
               <ArrowUpRight size={20} className="shrink-0" style={{ color: w.color }} />
             </span>
             <span className={`mt-3 block overflow-hidden rounded-2xl bg-white ${w.big ? 'aspect-[4/3] lg:aspect-auto lg:flex-1' : 'aspect-square'}`}>
-              <img src={optImg(w.p.image, w.big ? 900 : 500)} alt={w.p.name} loading="lazy" className="h-full w-full object-contain p-2 transition duration-500 group-hover:scale-110" />
+              <img src={optImg(w.p.image, w.big ? 700 : 360)} alt={w.p.name} loading="lazy" className="h-full w-full object-contain p-2 transition duration-500 group-hover:scale-110" />
             </span>
           </Link>
         ))}

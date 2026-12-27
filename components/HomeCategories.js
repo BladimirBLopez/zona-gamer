@@ -50,7 +50,7 @@ export default function HomeCategories({ products }) {
             <div className="flex aspect-square items-center justify-center bg-white">
               {c.image ? (
                 <img
-                  src={optImg(c.image, 600)}
+                  src={optImg(c.image, 320)}
                   alt={`Explorar ${c.name}`}
                   loading="lazy"
                   className="h-full w-full object-contain p-2 transition duration-300 group-hover:scale-105"

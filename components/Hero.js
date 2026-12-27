@@ -33,7 +33,7 @@ export default function Hero({ products }) {
         </div>
         {star ? (
           <Link href={`/producto/${star.slug}`} className="relative mx-auto block w-full max-w-md overflow-hidden rounded-2xl bg-[#f1f1f4] text-slate-900">
-            <img src={optImg(star.image, 900)} alt={star.name} fetchPriority="high" className="aspect-square w-full object-contain p-3" />
+            <img src={optImg(star.image, 700)} alt={star.name} fetchPriority="high" className="aspect-square w-full object-contain p-3" />
             <span className="flex items-center justify-between gap-3 bg-white px-4 py-3 text-sm font-semibold">
               <span className="line-clamp-1">{star.name}</span>
               <span className="shrink-0 font-extrabold">{star.price > 0 ? `Bs ${fmt(star.price)}` : 'Consultar'}</span>

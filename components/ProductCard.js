@@ -23,7 +23,7 @@ export default function ProductCard({ p }) {
       </span>
       <div className="mt-2.5 aspect-square w-full overflow-hidden rounded-2xl bg-white">
         {p.image ? (
-          <img src={optImg(p.image, 600)} alt={p.name} loading="lazy" draggable={false} className="h-full w-full object-contain p-2 transition duration-500 group-hover:scale-105" />
+          <img src={optImg(p.image, 450)} alt={p.name} loading="lazy" draggable={false} className="h-full w-full object-contain p-2 transition duration-500 group-hover:scale-105" />
         ) : (
           <span className="flex h-full w-full items-center justify-center text-6xl">{p.emoji}</span>
         )}

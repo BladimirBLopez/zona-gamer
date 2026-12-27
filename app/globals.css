@@ -259,3 +259,8 @@ body:not(:has(.admin-ui)) header.nav-surface { top: .5rem; width: calc(100% - 1r
 html[data-theme='light'] body:not(:has(.admin-ui)) header.nav-surface { border-color: rgba(15,23,42,.1); }
 .panel { width: calc(100% - 1.5rem); margin-top: 1.25rem; border: 1px solid rgba(255,255,255,.09); border-radius: 1.75rem; background: linear-gradient(160deg, rgba(20,24,40,.75), rgba(10,10,14,.75)); }
 html[data-theme='light'] .panel { border-color: rgba(15,23,42,.09); background: #fff; }
+
+/* En celular el desenfoque hace lento el desplazamiento */
+@media (max-width: 767px) {
+  .glass { backdrop-filter: none; -webkit-backdrop-filter: none; }
+}
