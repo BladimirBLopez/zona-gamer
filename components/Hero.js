@@ -12,6 +12,7 @@ export default function Hero({ products }) {
   return (
     <section id="inicio" className="relative scroll-mt-24 px-3 pt-4 sm:px-4 sm:pt-8">
       <div className="relative mx-auto grid max-w-7xl items-center gap-8 overflow-hidden rounded-3xl border border-white/10 bg-card px-5 py-8 sm:px-10 sm:py-12 lg:grid-cols-2">
+        <div aria-hidden="true" className="bg-grid pointer-events-none absolute inset-0" />
         <div aria-hidden="true" className="pointer-events-none absolute -right-24 -top-24 h-80 w-80 rounded-full bg-accent/25 blur-3xl" />
         <div className="relative text-center lg:text-left">
           <p className="text-xs font-semibold uppercase tracking-[0.25em] text-accent">Tienda gamer en Bolivia</p>

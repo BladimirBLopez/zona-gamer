@@ -24,6 +24,10 @@ export default async function CatalogoPage({ searchParams }) {
     (p) => p.category === category
   ) ? category : 'Todos';
 
+  const initialRange = ['low', 'mid', 'high'].includes(params?.precio)
+    ? params.precio
+    : 'all';
+
   return (
     <main>
       <Header />
@@ -38,7 +42,7 @@ export default async function CatalogoPage({ searchParams }) {
           Encuentra tus productos favoritos, compara precios y consulta directamente por WhatsApp.
         </p>
       </div>
-      <Catalog key={initialCategory} products={products} initialCategory={initialCategory} />
+      <Catalog key={`${initialCategory}-${initialRange}`} products={products} initialCategory={initialCategory} initialRange={initialRange} />
       <Footer />
       <FloatingWhatsApp />
       <BottomNav />

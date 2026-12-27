@@ -33,6 +33,7 @@ export default function Catalog({
   products,
   initialCategory = 'Todos',
   initialQuery = '',
+  initialRange = 'all',
 }) {
   const tabs = useMemo(() => {
     const available = [
@@ -54,7 +55,7 @@ export default function Catalog({
   const [cat, setCat] = useState(initialCategory);
   const [visibleCount, setVisibleCount] = useState(12);
   const [sort, setSort] = useState('default');
-  const [range, setRange] = useState('all');
+  const [range, setRange] = useState(initialRange);
   const [brand, setBrand] = useState('');
 
   const list = useMemo(() => {
