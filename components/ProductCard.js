@@ -15,7 +15,7 @@ export default function ProductCard({ p }) {
     <Link href={`/producto/${p.slug}`} className="zg-card zg-product-card group glass flex h-full flex-col overflow-hidden rounded-2xl">
       <div className="zg-card-image relative aspect-square w-full">
         {p.image ? (
-          <img src={optImg(p.image, 450)} alt={p.name} loading="lazy" draggable={false} className="h-full w-full object-contain p-3 transition duration-500 group-hover:scale-105" />
+          <img src={optImg(p.image, 450)} alt={p.name} loading="lazy" draggable={false} className="h-full w-full object-contain p-1 sm:p-2 transition duration-500 group-hover:scale-105" />
         ) : (
           <span className="flex h-full w-full items-center justify-center text-6xl">{p.emoji}</span>
         )}
