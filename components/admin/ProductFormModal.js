@@ -5,6 +5,7 @@ import Combobox from './Combobox';
 import { X, Loader2, Minus, Plus, Trash2 } from 'lucide-react';
 import PhotoManager from './PhotoManager';
 import { uploadPhoto } from './photo-tools';
+import { productDetailCards, parseProductDetailCards } from '../../lib/product-details';
 
 const fieldClass =
   'w-full rounded-xl bg-white/5 border border-white/10 px-3.5 py-3 text-base outline-none transition focus:border-accent focus:bg-white/[0.07] disabled:opacity-60';
@@ -16,7 +17,7 @@ function initialForm(product, defaults = {}) {
   if (!product) {
     return {
       name: defaults.name || '', brand: '', category: defaults.category || '', price: '', wholesale: '', stock: '0',
-      colors: '', description: '', features: ''
+      colors: '', description: '', features: '', cards: []
     };
   }
 
@@ -31,7 +32,8 @@ function initialForm(product, defaults = {}) {
     description: product.description || '',
     features: Array.isArray(product.features)
       ? product.features.filter((v) => typeof v === 'string').join('\n')
-      : ''
+      : '',
+    cards: productDetailCards(product)
   };
 }
 
@@ -81,6 +83,9 @@ function validate(form, photoCount) {
 
   if (features.length > 30 || features.some((f) => f.length > 200)) {
     e.features = 'Máximo 30 características de 200 caracteres cada una.';
+  }
+  if (parseProductDetailCards(form.cards) === null) {
+    e.cards = 'Completa el nombre y valor de cada especificación (máximo 12).';
   }
 
   if (photoCount < 1) e.photo = 'Agrega al menos una fotografía del producto.';
@@ -316,7 +321,8 @@ export default function ProductFormModal({
       stock: Number(form.stock.trim()),
       colors: form.colors.trim(),
       description: form.description.trim(),
-      features: parseFeatures(form.features)
+      features: parseFeatures(form.features),
+      cards: parseProductDetailCards(form.cards)
     };
 
     submittingRef.current = true;
@@ -668,6 +674,21 @@ export default function ProductFormModal({
                 placeholder={'Material resistente\nDiseño ergonómico'}
               />
             </Field>
+          </Section>
+
+          <Section title="Especificaciones técnicas" subtitle="Se muestran como datos destacados en la ficha del producto.">
+            {form.cards.map(([label, value], index) => (
+              <div key={index} className="space-y-2 rounded-xl border border-white/10 p-3">
+                <input className={fieldClass} aria-label="Nombre de especificación" placeholder="Ej. Resolución" maxLength={80} disabled={busy} value={label}
+                  onChange={(e) => { const value = e.target.value; setForm((f) => ({ ...f, cards: f.cards.map((r, i) => i === index ? [value, r[1], r[2]] : r) })); }} />
+                <input className={fieldClass} aria-label="Valor de especificación" placeholder="Ej. Full HD" maxLength={200} disabled={busy} value={value}
+                  onChange={(e) => { const value = e.target.value; setForm((f) => ({ ...f, cards: f.cards.map((r, i) => i === index ? [r[0], value, r[2]] : r) })); }} />
+                <button type="button" disabled={busy} className="text-sm text-red-300" onClick={() => setForm((f) => ({ ...f, cards: f.cards.filter((_, i) => i !== index) }))}>Quitar</button>
+              </div>
+            ))}
+            <button type="button" disabled={busy || form.cards.length >= 12} className="text-sm font-semibold text-neon disabled:opacity-50"
+              onClick={() => setForm((f) => ({ ...f, cards: [...f.cards, ['', '', '']] }))}>+ Agregar especificación</button>
+            {shown.cards && <p role="alert" data-error="true" className="text-xs text-red-300">{shown.cards}</p>}
           </Section>
           </div>
         </div>

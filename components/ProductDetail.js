@@ -6,6 +6,7 @@ import { ChevronRight, Share2, Check, X, ZoomIn, Scale, RotateCw, Move, Layers, 
 import { config } from '../data/config';
 import { fmt, waLink, orderMsg, productUrl } from '../lib/utils';
 import WhatsAppIcon from './WhatsAppIcon';
+import { productDetailCards } from '../lib/product-details';
 
 export default function ProductDetail({ p, related = [] }) {
   const site = useSettings();
@@ -16,14 +17,8 @@ export default function ProductDetail({ p, related = [] }) {
   const priceText = p.price > 0 ? `${p.from ? 'Desde ' : ''}Bs ${fmt(p.price)}` : 'Consultar precio';
 
   const camIcons = [Video, Moon, ShieldCheck, HardDrive];
-  const iconMap = { monitor: Monitor, sun: Sun, maximize: Maximize, cpu: Cpu, wifi: Wifi, battery: Battery, sliders: SlidersHorizontal };
-  const chairSpecs = [
-    { Icon: Scale, k: 'Peso máximo', v: p.specs && p.specs.soporta },
-    { Icon: RotateCw, k: 'Reclinación', v: p.specs && p.specs.reclina },
-    { Icon: Move, k: 'Reposabrazos', v: p.specs && p.specs.brazos },
-    { Icon: Layers, k: 'Material', v: p.material },
-  ].filter((x) => x.v);
-  const specs = p.cards ? p.cards.map(([k, v, ic], i) => ({ Icon: iconMap[ic] || camIcons[i % 4], k, v })) : chairSpecs;
+  const iconMap = { monitor: Monitor, sun: Sun, maximize: Maximize, cpu: Cpu, wifi: Wifi, battery: Battery, sliders: SlidersHorizontal, scale: Scale, rotate: RotateCw, move: Move, layers: Layers };
+  const specs = productDetailCards(p).map(([k, v, ic], i) => ({ Icon: iconMap[ic] || camIcons[i % 4], k, v }));
 
   const share = async () => {
     const url = productUrl(p);

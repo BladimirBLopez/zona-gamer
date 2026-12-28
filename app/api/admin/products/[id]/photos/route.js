@@ -6,6 +6,7 @@ import {
 } from '../../../../../../lib/admin-auth';
 import { validCloudinaryUrl } from '../../../../../../lib/cloudinary';
 import { categoryExists } from '../../../../../../lib/categories';
+import { parseProductDetailCards } from '../../../../../../lib/product-details';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -21,7 +22,8 @@ const PRODUCT_KEYS = [
   'stock',
   'colors',
   'description',
-  'features'
+  'features',
+  'cards'
 ];
 
 function respond(data, status = 200) {
@@ -56,6 +58,9 @@ function parseProduct(input) {
   const colors = text(input.colors, 300);
   const description = text(input.description, 4000);
   const { price, stock, features } = input;
+  const hasCards = Object.hasOwn(input, 'cards');
+  const cards = hasCards ? parseProductDetailCards(input.cards) : null;
+  if (hasCards && cards === null) return { error: 'Especificaciones técnicas inválidas' };
   const hasWp = Object.hasOwn(input, 'wholesale_price');
   const wp = input.wholesale_price ?? null;
   if (wp !== null && (typeof wp !== 'number' || !Number.isFinite(wp) || wp < 0 || wp > 10000000 || Math.abs(wp * 100 - Math.round(wp * 100)) > 0.000001)) {
@@ -107,6 +112,8 @@ function parseProduct(input) {
       price,
       wholesale_price: wp,
       hasWp,
+      hasCards,
+      cards,
       stock,
       colors,
       description,
@@ -324,6 +331,7 @@ export async function POST(request, { params }) {
           colors = ${product.colors},
           description = ${product.description},
           features = ${JSON.stringify(product.features)}::jsonb,
+          cards = CASE WHEN ${product.hasCards} THEN ${JSON.stringify(product.cards)}::jsonb ELSE cards END,
           updated_at = NOW()
         WHERE id = ${id}
       `);

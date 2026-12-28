@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { getSql } from '../../../../../lib/db';
 import { categoryExists } from '../../../../../lib/categories';
+import { parseProductDetailCards } from '../../../../../lib/product-details';
 import {
   hasAdminSession,
   sameOrigin
@@ -91,7 +92,7 @@ export async function POST(request) {
 
     const allowed = new Set([
       'name', 'brand', 'category', 'price', 'stock',
-      'colors', 'description', 'features', 'image', 'images', 'wholesale_price'
+      'colors', 'description', 'features', 'cards', 'image', 'images', 'wholesale_price'
     ]);
 
     if (Object.keys(data).some((key) => !allowed.has(key))) {
@@ -108,6 +109,8 @@ export async function POST(request) {
     const price = data.price;
     const stock = data.stock;
     const features = data.features ?? [];
+    const cards = parseProductDetailCards(data.cards ?? []);
+    if (cards === null) return fail('Especificaciones técnicas inválidas', 400);
     const wp = data.wholesale_price ?? null;
     if (wp !== null && (typeof wp !== 'number' || !Number.isFinite(wp) || wp < 0 || wp > 10000000 || Math.abs(wp * 100 - Math.round(wp * 100)) > 0.000001)) {
       return fail('Precio mayorista inválido', 400);
@@ -199,6 +202,7 @@ export async function POST(request) {
           colors,
           description,
           features,
+          cards,
           sort_order
         )
         VALUES (
@@ -212,6 +216,7 @@ export async function POST(request) {
           ${colors},
           ${description},
           ${JSON.stringify(features.map((x) => x.trim()))}::jsonb,
+          ${JSON.stringify(cards)}::jsonb,
           COALESCE(
             (SELECT MAX(sort_order) FROM products),
             0
