@@ -1,11 +1,19 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { X, Settings, ExternalLink } from 'lucide-react';
+import { X, Settings, ExternalLink, Phone, Share2, Megaphone, ShieldCheck } from 'lucide-react';
 import { toast } from 'sonner';
+import PasswordPanel from './PasswordPanel';
 
 const inputCls =
-  'w-full rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-sm outline-none focus:border-accent';
+  'w-full rounded-lg border border-white/10 bg-white/5 px-3 py-2.5 text-sm outline-none focus:border-accent focus:ring-2 focus:ring-accent/20';
+
+const TABS = [
+  ['contacto', 'Contacto', Phone],
+  ['redes', 'Redes', Share2],
+  ['banner', 'Banner', Megaphone],
+  ['seguridad', 'Seguridad', ShieldCheck]
+];
 
 const waDigits = (v) => {
   let d = String(v || '').replace(/\D/g, '');
@@ -16,7 +24,7 @@ const waDigits = (v) => {
 function Field({ id, label, hint, children }) {
   return (
     <div>
-      <label htmlFor={id} className="block text-xs text-gray-300">
+      <label htmlFor={id} className="block text-sm font-medium text-gray-200">
         {label}
       </label>
       <div className="mt-1">{children}</div>
@@ -31,6 +39,7 @@ export default function SettingsModule({ onClose, onSaved }) {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
+  const [tab, setTab] = useState('contacto');
 
   useEffect(() => {
     let alive = true;
@@ -94,6 +103,11 @@ export default function SettingsModule({ onClose, onSaved }) {
   const waOk = digits.length >= 10 && digits.length <= 15;
   const bannerShown = form && form.banner_active && form.banner_text.trim();
 
+  const close = () => {
+    if (dirty && !window.confirm('Hay cambios sin guardar. ¿Cerrar de todos modos?')) return;
+    onClose();
+  };
+
   return (
     <div
       className="fixed inset-0 z-50 flex items-end justify-center bg-black/75 sm:items-center"
@@ -103,7 +117,7 @@ export default function SettingsModule({ onClose, onSaved }) {
         role="dialog"
         aria-modal="true"
         aria-label="Ajustes"
-        className="flex max-h-[92vh] w-full flex-col rounded-t-2xl border border-white/10 bg-card text-gray-100 sm:max-w-lg sm:rounded-2xl"
+        className="flex max-h-[92vh] w-full flex-col rounded-t-2xl border border-white/10 bg-card text-gray-100 sm:h-[640px] sm:max-w-xl sm:rounded-2xl"
       >
         <div className="flex items-center justify-between gap-3 p-4 pb-3">
           <div className="flex items-center gap-3">
@@ -113,13 +127,13 @@ export default function SettingsModule({ onClose, onSaved }) {
             <div>
               <h2 className="font-display text-lg font-bold">Ajustes</h2>
               <p className="text-xs text-gray-400">
-                WhatsApp, redes y banner
+                Datos de la tienda y acceso al panel
               </p>
             </div>
           </div>
           <button
             type="button"
-            onClick={onClose}
+            onClick={close}
             className="rounded-lg p-2"
             aria-label="Cerrar"
           >
@@ -127,11 +141,31 @@ export default function SettingsModule({ onClose, onSaved }) {
           </button>
         </div>
 
-        {loading && (
+        <div role="tablist" className="grid grid-cols-4 gap-1 border-b border-white/10 px-3">
+          {TABS.map(([key, label, Icon]) => (
+            <button
+              key={key}
+              type="button"
+              role="tab"
+              aria-selected={tab === key}
+              onClick={() => setTab(key)}
+              className={`flex flex-col items-center gap-1 border-b-2 py-2 text-xs font-semibold sm:flex-row sm:justify-center sm:gap-2 sm:text-sm ${
+                tab === key ? 'border-accent text-neon' : 'border-transparent text-gray-400'
+              }`}
+            >
+              <Icon size={16} />
+              {label}
+            </button>
+          ))}
+        </div>
+
+        {tab === 'seguridad' && <PasswordPanel inputCls={inputCls} />}
+
+        {tab !== 'seguridad' && loading && (
           <p className="px-4 pb-6 text-sm text-gray-400">Cargando...</p>
         )}
 
-        {!loading && !form && (
+        {tab !== 'seguridad' && !loading && !form && (
           <p
             role="alert"
             className="mx-4 mb-6 rounded-lg border border-red-400/30 bg-red-500/10 p-2 text-xs text-red-200"
@@ -140,10 +174,10 @@ export default function SettingsModule({ onClose, onSaved }) {
           </p>
         )}
 
-        {form && (
+        {tab !== 'seguridad' && form && (
           <form onSubmit={save} className="flex min-h-0 flex-1 flex-col">
-            <div className="flex-1 space-y-4 overflow-y-auto px-4 pb-4">
-              <section className="space-y-3">
+            <div className="flex-1 space-y-4 overflow-y-auto p-4 sm:p-5">
+              <section hidden={tab !== 'contacto'} className="space-y-4">
                 <h3 className="text-sm font-bold">Contacto</h3>
                 <Field
                   id="zg-set-wa"
@@ -195,7 +229,7 @@ export default function SettingsModule({ onClose, onSaved }) {
                 </Field>
               </section>
 
-              <section className="space-y-3 border-t border-white/10 pt-4">
+              <section hidden={tab !== 'redes'} className="space-y-4">
                 <h3 className="text-sm font-bold">Redes sociales</h3>
                 {[
                   ['facebook', 'Facebook', 'https://facebook.com/...'],
@@ -219,7 +253,7 @@ export default function SettingsModule({ onClose, onSaved }) {
                 </p>
               </section>
 
-              <section className="space-y-3 border-t border-white/10 pt-4">
+              <section hidden={tab !== 'banner'} className="space-y-4">
                 <h3 className="text-sm font-bold">Banner</h3>
                 <button
                   type="button"
