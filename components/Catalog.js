@@ -120,35 +120,74 @@ export default function Catalog({
               className="min-w-0 flex-1 bg-transparent py-3 text-sm outline-none placeholder:text-gray-500"
             />
           </div>
-          <select
-            value={sort}
-            onChange={(e) => { setSort(e.target.value); setVisibleCount(12); }}
-            aria-label="Ordenar"
-            className="glass rounded-xl px-3 py-3 text-sm outline-none"
-          >
-            {sorts.map((s) => (
-              <option key={s.id} value={s.id} className="bg-[#0d1626]">
-                {s.label}
-              </option>
-            ))}
-          </select>
+          <label className="hidden shrink-0 items-center gap-2 text-xs text-gray-400 sm:flex">
+            Ordenar
+            <select
+              value={sort}
+              onChange={(e) => { setSort(e.target.value); setVisibleCount(12); }}
+              aria-label="Ordenar productos"
+              className="glass min-w-40 rounded-xl px-3 py-3 text-sm text-gray-200 outline-none"
+            >
+              {sorts.map((s) => (
+                <option key={s.id} value={s.id} className="bg-[#0d1626]">
+                  {s.label}
+                </option>
+              ))}
+            </select>
+          </label>
         </div>
 
-        <div className="no-scrollbar mt-3 flex gap-2 overflow-x-auto border-t border-white/10 pt-3 pb-1">
-          {tabs.map((c) => (
-            <button
-              key={c}
-              type="button"
-              onClick={() => { setCat(c); setVisibleCount(12); }}
-              className={`whitespace-nowrap rounded-full border px-4 py-1.5 text-sm transition ${
-                cat === c
-                  ? 'border-accent bg-accent text-white'
-                  : 'border-white/10 bg-card text-gray-300 hover:border-accent/60'
-              }`}
+        <div className="mt-3 grid grid-cols-2 gap-2 sm:hidden">
+          <label className="min-w-0 text-[11px] font-medium text-gray-400">
+            Categoría
+            <select
+              value={cat}
+              onChange={(e) => { setCat(e.target.value); setVisibleCount(12); }}
+              aria-label="Filtrar por categoría"
+              className="glass mt-1 block w-full min-w-0 rounded-xl px-2.5 py-3 text-xs text-gray-100 outline-none"
             >
-              {c} <span className="ml-1 text-xs opacity-60">{countOf(c)}</span>
-            </button>
-          ))}
+              {tabs.map((c) => (
+                <option key={c} value={c} className="bg-[#0d1626]">
+                  {c === 'Todos' ? 'Todas las categorías' : c}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className="min-w-0 text-[11px] font-medium text-gray-400">
+            Ordenar
+            <select
+              value={sort}
+              onChange={(e) => { setSort(e.target.value); setVisibleCount(12); }}
+              aria-label="Ordenar productos"
+              className="glass mt-1 block w-full min-w-0 rounded-xl px-2.5 py-3 text-sm text-gray-100 outline-none"
+            >
+              {sorts.map((s) => (
+                <option key={s.id} value={s.id} className="bg-[#0d1626]">
+                  {s.label}
+                </option>
+              ))}
+            </select>
+          </label>
+        </div>
+
+        <div className="mt-3 hidden border-t border-white/10 pt-3 sm:block">
+          <p className="mb-2 text-[11px] font-semibold uppercase tracking-wider text-gray-400">Categorías</p>
+          <div className="flex flex-wrap gap-2">
+            {tabs.map((c) => (
+              <button
+                key={c}
+                type="button"
+                onClick={() => { setCat(c); setVisibleCount(12); }}
+                className={`whitespace-nowrap rounded-full border px-4 py-1.5 text-sm transition ${
+                  cat === c
+                    ? 'border-accent bg-accent text-white'
+                    : 'border-white/10 bg-card text-gray-300 hover:border-accent/60'
+                }`}
+              >
+                {c === 'Todos' ? 'Todas' : c} <span className="ml-1 text-xs opacity-60">{countOf(c)}</span>
+              </button>
+            ))}
+          </div>
         </div>
 
         <div className="mt-3 flex flex-wrap items-center justify-between gap-3 border-t border-white/10 pt-3">
