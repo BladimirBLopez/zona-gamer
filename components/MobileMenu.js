@@ -10,7 +10,7 @@ import { waLink } from '../lib/utils';
 import Brand from './Brand';
 
 const items = [
-  ['Inicio', '/#inicio', Home],
+  ['Inicio', '/', Home],
   ['Catálogo', '/catalogo', Search],
   ['Cómo comprar', '/#como-pedir', ListChecks],
   ['Preguntas', '/#faq', Info],

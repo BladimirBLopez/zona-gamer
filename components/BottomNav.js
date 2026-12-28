@@ -7,7 +7,7 @@ import { useSettings } from './SettingsProvider';
 import { waLink } from '../lib/utils';
 
 const items = [
-  { id: 'inicio', label: 'Inicio', href: '/#inicio', Icon: Home },
+  { id: 'inicio', label: 'Inicio', href: '/', Icon: Home },
   { id: 'catalogo', label: 'Catálogo', href: '/catalogo', Icon: Search },
   { id: 'ubicacion', label: 'Ubicación', href: '/#ubicacion', Icon: MapPin },
 ];

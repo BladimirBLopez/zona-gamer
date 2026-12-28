@@ -25,7 +25,7 @@ export default function Footer() {
   return (
     <footer className="border-t border-white/10 bg-bg px-4 pb-28 pt-12 md:pb-10">
       <div className="mx-auto max-w-7xl">
-        <a href="/#inicio" className="inline-flex items-center gap-3" aria-label={config.name}>
+        <a href="/" className="inline-flex items-center gap-3" aria-label={config.name}>
           <Brand />
         </a>
 

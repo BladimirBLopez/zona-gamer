@@ -8,7 +8,7 @@ import Brand from './Brand';
 import WhatsAppIcon from './WhatsAppIcon';
 
 const links = [
-  ['Inicio', '/#inicio'],
+  ['Inicio', '/'],
   ['Catálogo', '/catalogo'],
   ['Cómo comprar', '/#como-pedir'],
   ['Preguntas', '/#faq'],
@@ -25,7 +25,7 @@ export default function Header() {
       </div>
       <header className="nav-surface sticky top-0 z-40">
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4">
-          <a href="/#inicio" aria-label={config.name} className="flex items-center">
+          <a href="/" aria-label={config.name} className="flex items-center">
             <Brand size="sm" tagline />
           </a>
           <nav className="hidden items-center gap-8 lg:flex">
