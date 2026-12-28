@@ -1,3 +1,4 @@
+import CleanUrls from '../components/CleanUrls';
 import './globals.css';
 import SettingsProvider from '../components/SettingsProvider';
 import { getSiteSettings } from '../lib/settings';
@@ -36,6 +37,7 @@ export default async function RootLayout({ children }) {
       </head>
       <body className="font-body">
         <SettingsProvider value={settings}>{children}</SettingsProvider>
+        <CleanUrls />
         <Analytics />
       </body>
     </html>
