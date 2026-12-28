@@ -42,10 +42,10 @@ export default function Header() {
               target="_blank"
               rel="noopener noreferrer"
               aria-label="Escribir por WhatsApp"
-              className="flex h-10 w-10 items-center justify-center gap-2 rounded-xl bg-[#25D366] text-sm font-bold text-white transition hover:bg-[#1ebe5b] sm:w-auto sm:px-4"
+              className="hidden h-10 w-10 items-center justify-center gap-2 rounded-xl bg-[#25D366] text-sm font-bold text-white transition hover:bg-[#1ebe5b] md:flex md:w-auto md:px-4"
             >
               <WhatsAppIcon size={20} />
-              <span className="hidden sm:inline">Escríbenos</span>
+              <span>Escríbenos</span>
             </a>
             <MobileMenu />
           </div>

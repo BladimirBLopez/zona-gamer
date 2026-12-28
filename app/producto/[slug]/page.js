@@ -4,7 +4,6 @@ import { config } from '../../../data/config';
 import { fmt } from '../../../lib/utils';
 import Header from '../../../components/Header';
 import ProductDetail from '../../../components/ProductDetail';
-import { FloatingWhatsApp } from '../../../components/Sections';
 import Footer from '../../../components/Footer';
 
 export const dynamic = 'force-dynamic';
@@ -87,7 +86,6 @@ export default async function ProductPage({ params }) {
       <Header />
       <ProductDetail p={p} related={related} />
       <Footer />
-      <FloatingWhatsApp />
     </main>
   );
 }

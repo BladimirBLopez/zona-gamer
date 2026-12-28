@@ -70,21 +70,6 @@ export function Faq() {
   );
 }
 
-export function FloatingWhatsApp() {
-  const site = useSettings();
-  return (
-    <a
-      href={waLink(`Hola ${config.name} 👋`, site.whatsapp)}
-      target="_blank"
-      rel="noopener noreferrer"
-      aria-label="Escribir por WhatsApp"
-      className="fixed bottom-6 right-6 z-50 hidden h-14 w-14 items-center justify-center rounded-full bg-[#25D366] text-white shadow-lg shadow-black/30 transition hover:scale-105 md:flex"
-    >
-      <WhatsAppIcon size={30} />
-    </a>
-  );
-}
-
 export function Support() {
   const site = useSettings();
   const phone = `+${site.whatsapp.slice(0, 3)} ${site.whatsapp.slice(3)}`;

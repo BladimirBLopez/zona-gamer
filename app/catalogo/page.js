@@ -2,7 +2,6 @@ import Header from '../../components/Header';
 import Catalog from '../../components/Catalog';
 import Footer from '../../components/Footer';
 import BottomNav from '../../components/BottomNav';
-import { FloatingWhatsApp } from '../../components/Sections';
 import { getPublicProducts } from '../../lib/public-products';
 
 export const dynamic = 'force-dynamic';
@@ -44,7 +43,6 @@ export default async function CatalogoPage({ searchParams }) {
       </div>
       <Catalog key={`${initialCategory}-${initialRange}`} products={products} initialCategory={initialCategory} initialRange={initialRange} />
       <Footer />
-      <FloatingWhatsApp />
       <BottomNav />
     </main>
   );
