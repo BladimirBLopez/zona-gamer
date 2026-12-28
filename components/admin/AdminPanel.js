@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Search, Plus, Pencil, X, Package, AlertTriangle, Ban, RotateCcw, LayoutGrid, Tag, EyeOff, LogOut, Settings, Users, Store } from 'lucide-react';
 import { fmt, stockInfo } from '../../lib/utils';
+import { optImg } from '../../lib/img-url';
 import ProductFormModal from './ProductFormModal';
 import { Toaster, toast } from 'sonner';
 import { useRouter } from 'next/navigation';
@@ -50,8 +51,8 @@ export default function Admin() {
   const [showSettings, setShowSettings] = useState(false);
   const [createdCategory, setCreatedCategory] = useState(null);
 
-  const loadProducts = useCallback(async () => {
-    setLoading(true);
+  const loadProducts = useCallback(async ({ silent = false } = {}) => {
+    if (!silent) setLoading(true);
     setError('');
     setUnauthorized(false);
 
@@ -74,8 +75,12 @@ export default function Admin() {
 
       setItems(data.products);
     } catch (err) {
-      setItems([]);
-      setError(err.message || 'Error al conectar con Neon.');
+      if (silent) {
+        toast.error('No se pudo actualizar la lista. Usa el botón de recargar.');
+      } else {
+        setItems([]);
+        setError(err.message || 'Error al conectar con Neon.');
+      }
     } finally {
       setLoading(false);
     }
@@ -405,7 +410,8 @@ export default function Admin() {
               >
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
-                  src={p.image}
+                  src={optImg(p.image, 200)}
+                  loading="lazy"
                   alt=""
                   className={`h-14 w-14 shrink-0 rounded-xl bg-black/40 object-contain transition ${
                     visible ? '' : 'opacity-40 grayscale'
@@ -578,7 +584,7 @@ export default function Admin() {
           onSaved={async (message) => {
             setFormOpen(false);
             setNotice(message);
-            await loadProducts();
+            await loadProducts({ silent: true });
           }}
         />
       )}
@@ -595,7 +601,7 @@ export default function Admin() {
           onSaved={async (message) => {
             setManaging(null);
             setNotice(message);
-            await loadProducts();
+            await loadProducts({ silent: true });
           }}
         />
       )}
