@@ -25,7 +25,7 @@ export default function Header() {
           <a href="/#inicio" aria-label={config.name} className="flex items-center">
             <Brand size="sm" tagline />
           </a>
-          <nav className="hidden items-center gap-8 md:flex">
+          <nav className="hidden items-center gap-8 lg:flex">
             {links.map(([label, href]) => (
               <a key={href} href={href} className="text-sm font-medium text-gray-300 transition hover:text-accent">
                 {label}
