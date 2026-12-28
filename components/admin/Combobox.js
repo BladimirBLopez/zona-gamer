@@ -35,7 +35,8 @@ export default function Combobox({ id, value, options, onChange, allowCreate, pl
   }
 
   return (
-    <div className="relative">
+    <div>
+      <div className="relative">
       <input
         id={id}
         role="combobox"
@@ -54,8 +55,9 @@ export default function Combobox({ id, value, options, onChange, allowCreate, pl
         onKeyDown={onKeyDown}
       />
       <ChevronDown size={16} className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-gray-400" />
+      </div>
       {open && (
-        <ul id={`${id}-list`} role="listbox" className="absolute z-20 mt-1 max-h-56 w-full overflow-y-auto rounded-xl border border-white/10 bg-card p-1 shadow-xl">
+        <ul id={`${id}-list`} role="listbox" ref={(el) => el?.scrollIntoView({ block: 'nearest' })} className="mt-1 max-h-56 w-full overflow-y-auto rounded-xl border border-white/10 bg-card p-1 shadow-xl">
           {rows.length === 0 && <li className="px-3 py-2 text-sm text-gray-400">Sin resultados</li>}
           {rows.map((row, i) => (
             <li

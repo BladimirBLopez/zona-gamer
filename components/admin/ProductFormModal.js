@@ -15,7 +15,7 @@ const parseFeatures = (text) =>
 function initialForm(product, defaults = {}) {
   if (!product) {
     return {
-      name: defaults.name || '', brand: defaults.brand || '', category: defaults.category || '', price: '', wholesale: '', stock: '0',
+      name: defaults.name || '', brand: '', category: defaults.category || '', price: '', wholesale: '', stock: '0',
       colors: '', description: '', features: ''
     };
   }
@@ -159,14 +159,13 @@ export default function ProductFormModal({
   createdCategory = null,
   defaultCategory = '',
   defaultName = '',
-  defaultBrand = '',
   onClose,
   onSaved
 }) {
   const isEdit = mode === 'edit' && Boolean(product);
 
   const initial = useMemo(
-    () => initialForm(isEdit ? product : null, { category: defaultCategory, name: defaultName, brand: defaultBrand }),
+    () => initialForm(isEdit ? product : null, { category: defaultCategory, name: defaultName }),
     [isEdit, product]
   );
   const initialKeys = useMemo(
@@ -190,7 +189,6 @@ export default function ProductFormModal({
   const seenCategory = useRef(createdCategory);
   const createdRef = useRef(null);
   const submittingRef = useRef(false);
-  const againRef = useRef(false);
   const photosRef = useRef(photos);
   photosRef.current = photos;
 
@@ -392,8 +390,7 @@ export default function ProductFormModal({
       await onSaved(
         isEdit
           ? 'Producto actualizado correctamente.'
-          : `Producto "${payload.name}" creado correctamente.`,
-        againRef.current ? { category: payload.category, brand: payload.brand } : null
+          : `Producto "${payload.name}" creado correctamente.`
       );
     } catch (error) {
       setFormError(error.message || 'No se pudo guardar el producto.');
@@ -427,7 +424,6 @@ export default function ProductFormModal({
         onKeyDown={(e) => {
           if ((e.ctrlKey || e.metaKey) && (e.key === 'Enter' || e.key === 's')) {
             e.preventDefault();
-            againRef.current = false;
             e.currentTarget.requestSubmit();
           }
         }}
@@ -710,19 +706,8 @@ export default function ProductFormModal({
             >
               Cancelar
             </button>
-            {!isEdit && (
-              <button
-                type="submit"
-                onClick={() => { againRef.current = true; }}
-                disabled={busy || preparing}
-                className="rounded-xl border border-white/15 px-3 py-3 text-sm font-semibold disabled:opacity-50"
-              >
-                Guardar y otro
-              </button>
-            )}
             <button
               type="submit"
-              onClick={() => { againRef.current = false; }}
               disabled={busy || preparing}
               className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-accent py-3 text-sm font-semibold disabled:opacity-60"
             >

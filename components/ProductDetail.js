@@ -71,14 +71,14 @@ export default function ProductDetail({ p, related = [] }) {
             </span>
           </button>
           {images.length > 1 ? (
-            <div className="mt-3 flex gap-2">
+            <div className="mt-3 flex gap-2 overflow-x-auto pb-1">
               {images.map((src, i) => (
                 <button
                   key={src}
                   type="button"
                   onClick={() => setIdx(i)}
                   aria-label={`Foto ${i + 1}`}
-                  className={`h-16 w-16 overflow-hidden rounded-xl border-2 bg-[#f1f1f4] transition ${
+                  className={`h-16 w-16 shrink-0 overflow-hidden rounded-xl border-2 bg-[#f1f1f4] transition ${
                     idx === i ? 'border-accent' : 'border-white/10'
                   }`}
                 >
@@ -111,7 +111,7 @@ export default function ProductDetail({ p, related = [] }) {
           <p className="mt-5 font-display text-4xl font-extrabold">{priceText}</p>
           {copied ? <p className="mt-1 text-xs text-accent">Link copiado.</p> : null}
 
-          {p.description ? <p className="mt-4 text-sm leading-relaxed text-gray-200">{p.description}</p> : null}
+          {p.description ? <p className="mt-4 whitespace-pre-line text-sm leading-relaxed text-gray-200">{p.description}</p> : null}
 
           {cta('mt-5 hidden w-full md:flex', 'Consultar por WhatsApp')}
 
