@@ -7,7 +7,7 @@ const chip = (on) =>
     on ? 'border-accent bg-accent text-white' : 'border-white/10 text-gray-300 hover:border-accent/60'
   }`;
 
-export default function Filters({ ranges, range, setRange, brands, brand, setBrand }) {
+export default function Filters({ ranges, range, setRange, brands, brand, brandLabel, setBrand }) {
   const [open, setOpen] = useState(false);
   const active = (range !== 'all' ? 1 : 0) + (brand ? 1 : 0);
   const selectedRange = ranges.find((item) => item.id === range);
@@ -28,18 +28,13 @@ export default function Filters({ ranges, range, setRange, brands, brand, setBra
           }`}
         >
           <SlidersHorizontal size={16} /> Filtros
-          {active > 0 ? (
-            <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-accent px-1 text-[11px] font-bold text-white">
-              {active}
-            </span>
-          ) : null}
         </button>
         {active > 0 ? (
           <button type="button" onClick={clear} className="flex items-center gap-1 text-xs text-gray-400 transition hover:text-accent">
             <X size={14} /> Limpiar
           </button>
         ) : null}
-        {brand ? <span className="rounded-full border border-accent/30 bg-accent/10 px-2.5 py-1 text-xs text-gray-200">Marca: {brand}</span> : null}
+        {brand ? <span className="rounded-full border border-accent/30 bg-accent/10 px-2.5 py-1 text-xs text-gray-200">Marca: {brandLabel}</span> : null}
         {range !== 'all' && selectedRange ? <span className="rounded-full border border-accent/30 bg-accent/10 px-2.5 py-1 text-xs text-gray-200">{selectedRange.label}</span> : null}
       </div>
 
@@ -48,9 +43,9 @@ export default function Filters({ ranges, range, setRange, brands, brand, setBra
           <div>
             <p className="text-xs font-semibold uppercase tracking-wider text-gray-400">Marca</p>
             <div className="mt-2 flex flex-wrap gap-2">
-              {brands.map((b) => (
-                <button key={b} type="button" onClick={() => setBrand(brand === b ? '' : b)} className={chip(brand === b)}>
-                  {b}
+              {brands.map(({ key, label }) => (
+                <button key={key} type="button" onClick={() => setBrand(brand === key ? '' : key)} className={chip(brand === key)}>
+                  {label}
                 </button>
               ))}
             </div>

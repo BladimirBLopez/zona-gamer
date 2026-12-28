@@ -56,10 +56,15 @@ export default function Catalog({
     ];
   }, [products]);
 
-  const brands = useMemo(
-    () => [...new Set(products.map((p) => p.brand).filter(Boolean))],
-    [products]
-  );
+  const brands = useMemo(() => {
+    const grouped = new Map();
+    for (const product of products) {
+      const label = String(product.brand ?? '').replace(/\s+/g, ' ').trim();
+      const key = normalizeSearch(label);
+      if (key && !grouped.has(key)) grouped.set(key, { key, label });
+    }
+    return [...grouped.values()].sort((a, b) => a.label.localeCompare(b.label, 'es'));
+  }, [products]);
   const [q, setQ] = useState(initialQuery);
   const [cat, setCat] = useState(initialCategory);
   const [visibleCount, setVisibleCount] = useState(12);
@@ -74,7 +79,7 @@ export default function Catalog({
     let r = products.filter(
       (p) =>
         (cat === 'Todos' || p.category === cat) &&
-        (!brand || p.brand === brand) &&
+        (!brand || normalizeSearch(p.brand) === brand) &&
         (!term || normalizeSearch([
           p.name,
           p.brand,
@@ -155,6 +160,7 @@ export default function Catalog({
         setRange={(value) => { setRange(value); setVisibleCount(12); }}
         brands={brands}
         brand={brand}
+        brandLabel={brands.find((item) => item.key === brand)?.label || ''}
         setBrand={(value) => { setBrand(value); setVisibleCount(12); }}
       />
 
