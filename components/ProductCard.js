@@ -9,7 +9,7 @@ export default function ProductCard({ p }) {
     ? p.name.slice(brand.length + 1)
     : p.name;
   const stock = stockInfo(p.stock);
-  const dot = p.stock <= 0 ? 'bg-red-500' : p.stock <= 3 ? 'bg-amber-500' : 'bg-emerald-500';
+  const needsStockNotice = p.stock <= 3;
 
   return (
     <Link href={`/producto/${p.slug}`} className="zg-card zg-product-card group glass flex h-full flex-col overflow-hidden rounded-2xl">
@@ -19,9 +19,11 @@ export default function ProductCard({ p }) {
         ) : (
           <span className="flex h-full w-full items-center justify-center text-6xl">{p.emoji}</span>
         )}
-        <span className="absolute left-2 top-2 flex items-center gap-1.5 rounded-full bg-black/75 px-2.5 py-1 text-[10px] font-semibold text-white">
-          <span className={`h-1.5 w-1.5 rounded-full ${dot}`} /> {stock.label}
-        </span>
+        {needsStockNotice ? (
+          <span className="absolute left-2 top-2 flex items-center gap-1.5 rounded-full bg-black/75 px-2.5 py-1 text-[10px] font-semibold text-white">
+            <span className={`h-1.5 w-1.5 rounded-full ${p.stock <= 0 ? 'bg-red-500' : 'bg-amber-500'}`} /> {stock.label}
+          </span>
+        ) : null}
       </div>
       <div className="flex flex-1 flex-col p-3 sm:p-4">
         <span className="truncate text-xs text-gray-400">{brand || p.category}</span>
