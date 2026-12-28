@@ -2,11 +2,12 @@
 import { useSettings } from './SettingsProvider';
 import { useState } from 'react';
 import Link from 'next/link';
-import { ChevronRight, Share2, Check, X, ZoomIn, Scale, RotateCw, Move, Layers, Video, Moon, ShieldCheck, HardDrive, Monitor, Sun, Maximize, Cpu, Wifi, Battery, SlidersHorizontal } from 'lucide-react';
+import { ChevronRight, Share2, Check, X, ZoomIn, Scale, RotateCw, Move, Layers, Monitor, Sun, Maximize, Cpu, Wifi, Battery, SlidersHorizontal } from 'lucide-react';
 import { config } from '../data/config';
-import { fmt, waLink, orderMsg, productUrl } from '../lib/utils';
+import { fmt, waLink, orderMsg, productUrl, stockInfo } from '../lib/utils';
 import WhatsAppIcon from './WhatsAppIcon';
-import { productDetailCards } from '../lib/product-details';
+import { productPresentation } from '../lib/product-presentation';
+import ProductCard from './ProductCard';
 
 export default function ProductDetail({ p, related = [] }) {
   const site = useSettings();
@@ -16,9 +17,12 @@ export default function ProductDetail({ p, related = [] }) {
   const [copied, setCopied] = useState(false);
   const priceText = p.price > 0 ? `${p.from ? 'Desde ' : ''}Bs ${fmt(p.price)}` : 'Consultar precio';
 
-  const camIcons = [Video, Moon, ShieldCheck, HardDrive];
   const iconMap = { monitor: Monitor, sun: Sun, maximize: Maximize, cpu: Cpu, wifi: Wifi, battery: Battery, sliders: SlidersHorizontal, scale: Scale, rotate: RotateCw, move: Move, layers: Layers };
-  const specs = productDetailCards(p).map(([k, v, ic], i) => ({ Icon: iconMap[ic] || camIcons[i % 4], k, v }));
+  const presentation = productPresentation(p);
+  const specs = presentation.highlighted.map(([k, v, ic]) => ({ Icon: iconMap[ic] || SlidersHorizontal, k, v }));
+  const availability = stockInfo(p.stock);
+  const title = p.brand && p.name.toLowerCase().startsWith(p.brand.toLowerCase() + ' ')
+    ? p.name.slice(p.brand.length + 1) : p.name;
 
   const share = async () => {
     const url = productUrl(p);
@@ -54,13 +58,13 @@ export default function ProductDetail({ p, related = [] }) {
         <span className="text-gray-200">{p.name}</span>
       </nav>
 
-      <div className="mt-5 grid gap-8 lg:grid-cols-2">
+      <div className="mt-6 grid items-start gap-7 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] lg:gap-12">
         <div className="lg:sticky lg:top-24 lg:self-start">
           <button
             type="button"
             onClick={() => setZoom(true)}
             aria-label="Ampliar imagen"
-            className="relative block aspect-square w-full overflow-hidden rounded-3xl border border-white/10 bg-[#f1f1f4]"
+            className="zg-detail-image relative block aspect-square w-full overflow-hidden rounded-3xl"
           >
             <img src={images[idx]} alt={p.name} className="h-full w-full object-contain p-4" />
             <span className="absolute bottom-3 right-3 flex items-center gap-1.5 rounded-full bg-black/70 px-3 py-1.5 text-xs font-semibold text-white">
@@ -93,7 +97,7 @@ export default function ProductDetail({ p, related = [] }) {
           </div>
 
           <div className="mt-3 flex items-start justify-between gap-3">
-            <h1 className="font-display text-3xl font-bold leading-tight sm:text-4xl">{p.name}</h1>
+              <h1 className="font-display text-3xl font-bold leading-tight sm:text-4xl">{title}</h1>
             <button
               type="button"
               onClick={share}
@@ -105,63 +109,58 @@ export default function ProductDetail({ p, related = [] }) {
           </div>
           {p.colors ? <p className="mt-1 text-gray-400">{p.colors}</p> : null}
 
+          <p className="zg-availability mt-4"><span className={p.stock <= 0 ? 'zg-stock-out' : p.stock <= 3 ? 'zg-stock-low' : 'zg-stock-in'} />{availability.label}</p>
+
           <p className="mt-5 font-display text-4xl font-extrabold">{priceText}</p>
           {copied ? <p className="mt-1 text-xs text-accent">Link copiado.</p> : null}
 
-          {p.description ? <p className="mt-4 whitespace-pre-line text-sm leading-relaxed text-gray-200">{p.description}</p> : null}
-
-          {cta('mt-5 hidden w-full md:flex', 'Consultar por WhatsApp')}
-
           {specs.length ? (
-            <div className="mt-6 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+            <div className="mt-6">
+              <h2 className="zg-detail-label">Datos destacados</h2>
+              <div className="zg-spec-grid mt-3">
               {specs.map(({ Icon, k, v }) => (
-                <div key={k} className="flex items-center gap-3.5 rounded-xl border border-white/10 bg-white/[0.06] p-3.5">
-                  <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border-2 border-accent/60 bg-accent/10 text-accent">
-                    <Icon size={24} strokeWidth={1.75} />
+                <div key={k} className="zg-spec">
+                  <span className="zg-spec-icon">
+                    <Icon size={20} strokeWidth={1.8} />
                   </span>
                   <span className="min-w-0">
-                    <span className="block text-xs font-bold uppercase tracking-wider text-gray-100">{k}</span>
-                    <span className="mt-0.5 block font-display text-xl font-extrabold leading-tight text-accent">{v}</span>
+                    <span className="block text-xs text-gray-400">{k}</span>
+                    <span className="mt-1 block break-words font-display text-base font-bold leading-snug">{v}</span>
                   </span>
                 </div>
               ))}
+              </div>
             </div>
           ) : null}
 
-          {p.features && p.features.length ? (
-            <div className="mt-7">
-              <h2 className="font-display text-lg font-semibold">Características</h2>
-              <ul className="mt-3 divide-y divide-white/10 overflow-hidden rounded-xl border border-white/10 bg-white/[0.06]">
-                {p.features.map((f) => (
-                  <li key={f} className="flex items-start gap-2.5 px-3.5 py-3 text-sm text-gray-100">
-                    <Check size={16} className="mt-0.5 shrink-0 text-accent" />
-                    {f}
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ) : null}
+          {cta('mt-6 hidden w-full md:flex', 'Consultar por WhatsApp')}
         </div>
       </div>
+
+      {(p.description || presentation.features.length > 0 || presentation.additionalCards.length > 0) && (
+        <section className="zg-detail-info mt-12" aria-label="Información del producto">
+          {p.description && <div className="zg-info-block">
+            <p className="zg-detail-label">El producto</p>
+            <h2 className="mt-1 font-display text-2xl font-bold">Descripción</h2>
+            <p className="mt-3 whitespace-pre-line text-sm leading-7 text-gray-300">{p.description}</p>
+          </div>}
+          {(presentation.features.length > 0 || presentation.additionalCards.length > 0) && <div className="zg-info-block">
+            <p className="zg-detail-label">Más información</p>
+            <h2 className="mt-1 font-display text-2xl font-bold">Características adicionales</h2>
+            <ul className="zg-feature-list mt-4">
+              {presentation.additionalCards.map(([k, v], i) => <li key={`card-${i}`}><Check size={16} /><span><strong>{k}</strong> · {v}</span></li>)}
+              {presentation.features.map((f, i) => <li key={`feature-${i}`}><Check size={16} /><span>{f}</span></li>)}
+            </ul>
+          </div>}
+        </section>
+      )}
 
       {related.length > 0 ? (
         <div className="mt-14">
           <h2 className="font-display text-xl font-bold sm:text-2xl">Otras opciones</h2>
           <div className="mt-5 grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">
             {related.map((r) => (
-              <Link
-                key={r.id}
-                href={`/producto/${r.slug}`}
-                className="glass group overflow-hidden rounded-2xl transition hover:border-accent/50"
-              >
-                <div className="flex aspect-square items-center justify-center bg-[#f1f1f4]">
-                  <img src={r.image} alt={r.name} loading="lazy" className="h-full w-full object-contain p-3 transition duration-300 group-hover:scale-105" />
-                </div>
-                <div className="p-3">
-                  <h3 className="line-clamp-1 text-sm font-semibold">{r.name}</h3>
-                  <p className="mt-0.5 text-sm font-bold">{r.price > 0 ? `Bs ${fmt(r.price)}` : 'Consultar precio'}</p>
-                </div>
-              </Link>
+              <ProductCard key={r.id} p={r} />
             ))}
           </div>
         </div>

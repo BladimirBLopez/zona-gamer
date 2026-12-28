@@ -12,8 +12,8 @@ export default function ProductCard({ p }) {
   const dot = p.stock <= 0 ? 'bg-red-500' : p.stock <= 3 ? 'bg-amber-500' : 'bg-emerald-500';
 
   return (
-    <Link href={`/producto/${p.slug}`} className="zg-card group glass flex h-full flex-col overflow-hidden rounded-2xl">
-      <div className="relative aspect-square w-full bg-white">
+    <Link href={`/producto/${p.slug}`} className="zg-card zg-product-card group glass flex h-full flex-col overflow-hidden rounded-2xl">
+      <div className="zg-card-image relative aspect-square w-full">
         {p.image ? (
           <img src={optImg(p.image, 450)} alt={p.name} loading="lazy" draggable={false} className="h-full w-full object-contain p-3 transition duration-500 group-hover:scale-105" />
         ) : (
@@ -33,8 +33,8 @@ export default function ProductCard({ p }) {
               {p.price > 0 ? `${p.from ? 'Desde ' : ''}Bs ${fmt(p.price)}` : 'Consultar'}
             </span>
           </div>
-          <span aria-hidden="true" className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-accent text-white transition group-hover:translate-x-0.5">
-            <ArrowRight size={16} />
+          <span aria-hidden="true" className="zg-card-action">
+            <span className="hidden sm:inline">Ver producto</span><ArrowRight size={16} />
           </span>
         </div>
       </div>
