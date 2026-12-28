@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { X, Settings, ExternalLink, Phone, Share2, Megaphone, ShieldCheck } from 'lucide-react';
 import { toast } from 'sonner';
 import PasswordPanel from './PasswordPanel';
+import { ACCEPTED, MAX_PICK, MAX_UPLOAD, prepareImage, uploadPhoto } from './photo-tools';
 
 const inputCls =
   'w-full rounded-lg border border-white/10 bg-white/5 px-3 py-2.5 text-sm outline-none focus:border-accent focus:ring-2 focus:ring-accent/20';
@@ -40,6 +41,30 @@ export default function SettingsModule({ onClose, onSaved }) {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
   const [tab, setTab] = useState('contacto');
+  const [uploading, setUploading] = useState(false);
+
+  async function pickImage(event) {
+    const input = event.target;
+    const file = input.files?.[0];
+    input.value = '';
+    if (!file) return;
+    if (!ACCEPTED.includes(file.type) || file.size > MAX_PICK) {
+      setError('Usa una imagen JPG, PNG o WEBP de hasta 25 MB.');
+      return;
+    }
+    setUploading(true);
+    setError('');
+    try {
+      const ready = await prepareImage(file);
+      if (ready.size > MAX_UPLOAD) throw new Error('La imagen es demasiado grande.');
+      const url = await uploadPhoto(ready);
+      setForm((f) => ({ ...f, banner_image: url }));
+    } catch (err) {
+      setError(err.message || 'No se pudo subir la imagen.');
+    } finally {
+      setUploading(false);
+    }
+  }
 
   useEffect(() => {
     let alive = true;
@@ -101,7 +126,7 @@ export default function SettingsModule({ onClose, onSaved }) {
   const dirty = form ? JSON.stringify(form) !== saved : false;
   const digits = form ? waDigits(form.whatsapp) : '';
   const waOk = digits.length >= 10 && digits.length <= 15;
-  const bannerShown = form && form.banner_active && form.banner_text.trim();
+  const bannerShown = form && form.banner_active && (form.banner_text.trim() || form.banner_image);
 
   const close = () => {
     if (dirty && !window.confirm('Hay cambios sin guardar. ¿Cerrar de todos modos?')) return;
@@ -278,6 +303,33 @@ export default function SettingsModule({ onClose, onSaved }) {
                   </span>
                 </button>
                 <Field
+                  id="zg-set-bimg"
+                  label="Imagen del banner"
+                  hint="Recomendado: horizontal, por ejemplo 1600 x 500 px."
+                >
+                  <input
+                    id="zg-set-bimg"
+                    type="file"
+                    accept={ACCEPTED.join(',')}
+                    onChange={pickImage}
+                    disabled={uploading}
+                    className={inputCls}
+                  />
+                  {uploading ? <p className="mt-1 text-xs text-gray-400">Subiendo imagen...</p> : null}
+                  {form.banner_image ? (
+                    <div className="mt-2">
+                      <img src={form.banner_image} alt="Vista previa" className="w-full rounded-lg" />
+                      <button
+                        type="button"
+                        onClick={() => setForm((f) => ({ ...f, banner_image: '' }))}
+                        className="mt-1 text-xs font-semibold text-red-300"
+                      >
+                        Quitar imagen
+                      </button>
+                    </div>
+                  ) : null}
+                </Field>
+                <Field
                   id="zg-set-btext"
                   label="Texto del banner"
                   hint={`${form.banner_text.length}/120`}
@@ -311,7 +363,7 @@ export default function SettingsModule({ onClose, onSaved }) {
                   </div>
                 ) : (
                   <p className="text-[11px] text-gray-400">
-                    Sin texto o apagado: el banner no se muestra.
+                    Sin imagen ni texto, o apagado: el banner no se muestra.
                   </p>
                 )}
               </section>
@@ -332,7 +384,7 @@ export default function SettingsModule({ onClose, onSaved }) {
             >
               <button
                 type="submit"
-                disabled={saving || !dirty}
+                disabled={saving || uploading || !dirty}
                 className="w-full rounded-lg bg-accent px-4 py-3 text-sm font-semibold text-white disabled:opacity-50"
               >
                 {saving ? 'Guardando...' : dirty ? 'Guardar cambios' : 'Sin cambios'}

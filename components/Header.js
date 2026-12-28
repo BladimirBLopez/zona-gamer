@@ -1,3 +1,5 @@
+'use client';
+import { useSettings } from './SettingsProvider';
 import { config } from '../data/config';
 import { waLink } from '../lib/utils';
 import ThemeToggle from './ThemeToggle';
@@ -14,6 +16,7 @@ const links = [
 ];
 
 export default function Header() {
+  const site = useSettings();
   return (
     <>
       <div className="border-b border-white/10 bg-bg py-1.5 text-center text-[11px] font-medium text-gray-400 sm:text-xs">
@@ -35,7 +38,7 @@ export default function Header() {
           <div className="flex items-center gap-2">
             <ThemeToggle />
             <a
-              href={waLink(`Hola ${config.name} 👋`)}
+              href={waLink(`Hola ${config.name} 👋`, site.whatsapp)}
               target="_blank"
               rel="noopener noreferrer"
               aria-label="Escribir por WhatsApp"

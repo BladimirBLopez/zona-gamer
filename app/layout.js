@@ -1,4 +1,6 @@
 import './globals.css';
+import SettingsProvider from '../components/SettingsProvider';
+import { getSiteSettings } from '../lib/settings';
 import { Analytics } from '@vercel/analytics/next';
 import { Space_Grotesk, Inter } from 'next/font/google';
 
@@ -25,14 +27,15 @@ export const viewport = { themeColor: '#060c16' };
 
 const themeScript = `try{var t=localStorage.getItem('zg-theme');if(t==='light'||t==='dark'){document.documentElement.setAttribute('data-theme',t)}}catch(e){}`;
 
-export default function RootLayout({ children }) {
+export default async function RootLayout({ children }) {
+  const settings = await getSiteSettings();
   return (
     <html lang="es" data-theme="dark" suppressHydrationWarning className={`${display.variable} ${body.variable}`}>
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>
       <body className="font-body">
-        {children}
+        <SettingsProvider value={settings}>{children}</SettingsProvider>
         <Analytics />
       </body>
     </html>

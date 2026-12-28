@@ -1,4 +1,5 @@
 'use client';
+import { useSettings } from './SettingsProvider';
 import { useMemo, useState } from 'react';
 import { Search, SearchX } from 'lucide-react';
 import { config } from '../data/config';
@@ -35,6 +36,7 @@ export default function Catalog({
   initialQuery = '',
   initialRange = 'all',
 }) {
+  const site = useSettings();
   const tabs = useMemo(() => {
     const available = [
       ...new Set(products.map((p) => p.category).filter(Boolean))
@@ -151,7 +153,7 @@ export default function Catalog({
               Limpiar filtros
             </button>
             <a
-              href={waLink(`Hola ${config.name} 👋 Estoy buscando: ${q || 'un producto'}`)}
+              href={waLink(`Hola ${config.name} 👋 Estoy buscando: ${q || 'un producto'}`, site.whatsapp)}
               target="_blank"
               rel="noopener noreferrer"
               className="rounded-xl bg-emerald-500 px-4 py-2 text-sm font-bold text-black hover:bg-emerald-400"

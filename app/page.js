@@ -1,4 +1,5 @@
 import Header from '../components/Header';
+import Banner from '../components/Banner';
 import Shop from '../components/Shop';
 import BottomNav from '../components/BottomNav';
 import { HowTo, Community, Faq, Support, FloatingWhatsApp } from '../components/Sections';
@@ -13,6 +14,7 @@ export default async function Home() {
   return (
     <main>
       <Header />
+      <Banner />
       <Shop products={products} />
       <HowTo />
       <Community />

@@ -1,4 +1,5 @@
 'use client';
+import { useSettings } from './SettingsProvider';
 import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { AnimatePresence, motion } from 'framer-motion';
@@ -16,6 +17,7 @@ const items = [
 ];
 
 export default function MobileMenu() {
+  const site = useSettings();
   const [open, setOpen] = useState(false);
   const [mounted, setMounted] = useState(false);
 
@@ -84,14 +86,14 @@ export default function MobileMenu() {
 
             <div className="mt-auto">
               <a
-                href={waLink(`Hola ${config.name} 👋`)}
+                href={waLink(`Hola ${config.name} 👋`, site.whatsapp)}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="flex items-center justify-center gap-2 rounded-xl bg-[#25D366] py-3 font-bold text-black transition hover:brightness-110 active:scale-95"
               >
                 <MessageCircle size={18} /> Escríbenos por WhatsApp
               </a>
-              {config.schedule ? <p className="mt-3 text-center text-xs text-gray-500">{config.schedule}</p> : null}
+              {site.schedule ? <p className="mt-3 text-center text-xs text-gray-500">{site.schedule}</p> : null}
             </div>
           </motion.aside>
         </motion.div>

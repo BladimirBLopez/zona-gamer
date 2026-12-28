@@ -1,3 +1,5 @@
+'use client';
+import { useSettings } from './SettingsProvider';
 import { Music2, Users } from 'lucide-react';
 import WhatsAppIcon from './WhatsAppIcon';
 import { config } from '../data/config';
@@ -12,10 +14,12 @@ const links = [
 ];
 
 export default function Footer() {
+  const site = useSettings();
   const socials = [
-    config.tiktok && { label: 'TikTok', href: config.tiktok, Icon: Music2 },
-    config.facebook && { label: 'Facebook', href: config.facebook, Icon: Users },
-    { label: 'WhatsApp', href: waLink(`Hola ${config.name} 👋`), Icon: WhatsAppIcon },
+    site.tiktok && { label: 'TikTok', href: site.tiktok, Icon: Music2 },
+    site.facebook && { label: 'Facebook', href: site.facebook, Icon: Users },
+    site.instagram && { label: 'Instagram', href: site.instagram, Icon: Users },
+    { label: 'WhatsApp', href: waLink(`Hola ${config.name} 👋`, site.whatsapp), Icon: WhatsAppIcon },
   ].filter(Boolean);
 
   return (

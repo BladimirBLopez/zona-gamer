@@ -1,3 +1,5 @@
+'use client';
+import { useSettings } from './SettingsProvider';
 import Link from 'next/link';
 import { ArrowRight } from 'lucide-react';
 import { optImg } from '../lib/img-url';
@@ -5,6 +7,7 @@ import { waLink, fmt } from '../lib/utils';
 import WhatsAppIcon from './WhatsAppIcon';
 
 export default function Hero({ products }) {
+  const site = useSettings();
   const star =
     products.find((p) => p.id === 2 && p.image) ||
     products.find((p) => p.category === 'Sillas gamer' && p.image);
@@ -26,7 +29,7 @@ export default function Hero({ products }) {
             <Link href="/catalogo" className="flex items-center justify-center gap-2 rounded-xl bg-accent px-6 py-3.5 text-sm font-bold text-white transition hover:opacity-90">
               Ver catálogo <ArrowRight size={16} />
             </Link>
-            <a href={waLink('Hola Zona Gamer, quiero asesoría')} target="_blank" rel="noopener noreferrer" className="glass flex items-center justify-center gap-2 rounded-xl px-6 py-3.5 text-sm font-bold">
+            <a href={waLink('Hola Zona Gamer, quiero asesoría', site.whatsapp)} target="_blank" rel="noopener noreferrer" className="glass flex items-center justify-center gap-2 rounded-xl px-6 py-3.5 text-sm font-bold">
               <WhatsAppIcon size={18} /> Pedir asesoría
             </a>
           </div>

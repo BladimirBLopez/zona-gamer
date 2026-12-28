@@ -1,3 +1,5 @@
+'use client';
+import { useSettings } from './SettingsProvider';
 import { Search, MessageCircle, PackageCheck, ChevronDown, ArrowRight } from 'lucide-react';
 import Reveal from './Reveal';
 import WhatsAppIcon from './WhatsAppIcon';
@@ -69,9 +71,10 @@ export function Faq() {
 }
 
 export function FloatingWhatsApp() {
+  const site = useSettings();
   return (
     <a
-      href={waLink(`Hola ${config.name} 👋`)}
+      href={waLink(`Hola ${config.name} 👋`, site.whatsapp)}
       target="_blank"
       rel="noopener noreferrer"
       aria-label="Escribir por WhatsApp"
@@ -83,18 +86,19 @@ export function FloatingWhatsApp() {
 }
 
 export function Support() {
-  const phone = `+${config.whatsapp.slice(0, 3)} ${config.whatsapp.slice(3)}`;
+  const site = useSettings();
+  const phone = `+${site.whatsapp.slice(0, 3)} ${site.whatsapp.slice(3)}`;
 
   return (
     <section id="soporte" className="mx-auto max-w-4xl scroll-mt-24 px-4 py-14">
       <Reveal>
         <p className="text-xs font-semibold uppercase tracking-[0.2em] text-accent">Soporte</p>
         <h2 className="mt-1 font-display text-2xl font-bold sm:text-3xl">Atención al <span className="text-accent">cliente</span></h2>
-        {config.schedule ? <p className="mt-2 text-sm text-gray-400">{config.schedule}</p> : null}
+        {site.schedule ? <p className="mt-2 text-sm text-gray-400">{site.schedule}</p> : null}
       </Reveal>
       <Reveal className="mt-6">
         <a
-          href={waLink(`Hola ${config.name} 👋 Necesito ayuda con un pedido.`)}
+          href={waLink(`Hola ${config.name} 👋 Necesito ayuda con un pedido.`, site.whatsapp)}
           target="_blank"
           rel="noopener noreferrer"
           className="glass group flex items-center justify-between gap-4 rounded-2xl p-5 transition hover:border-emerald-400/60"
@@ -116,9 +120,11 @@ export function Support() {
 }
 
 export function Community() {
+  const site = useSettings();
   const cards = [
-    { label: 'Videos y lives', name: '@zonasgamer5', cta: 'Ver perfil de TikTok', href: config.tiktok },
-    { label: 'Novedades y contacto', name: config.name, cta: 'Ver página de Facebook', href: config.facebook },
+    { label: 'Videos y lives', name: '@zonasgamer5', cta: 'Ver perfil de TikTok', href: site.tiktok },
+    { label: 'Novedades y contacto', name: config.name, cta: 'Ver página de Facebook', href: site.facebook },
+    { label: 'Fotos y novedades', name: config.name, cta: 'Ver perfil de Instagram', href: site.instagram },
   ].filter((c) => c.href);
 
   if (cards.length === 0) return null;

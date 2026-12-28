@@ -1,4 +1,5 @@
 'use client';
+import { useSettings } from './SettingsProvider';
 import { useState } from 'react';
 import Link from 'next/link';
 import { ChevronRight, Share2, Check, X, ZoomIn, Scale, RotateCw, Move, Layers, Video, Moon, ShieldCheck, HardDrive, Monitor, Sun, Maximize, Cpu, Wifi, Battery, SlidersHorizontal } from 'lucide-react';
@@ -7,6 +8,7 @@ import { fmt, waLink, orderMsg, productUrl } from '../lib/utils';
 import WhatsAppIcon from './WhatsAppIcon';
 
 export default function ProductDetail({ p, related = [] }) {
+  const site = useSettings();
   const images = p.gallery && p.gallery.length ? p.gallery : [p.image];
   const [idx, setIdx] = useState(0);
   const [zoom, setZoom] = useState(false);
@@ -38,7 +40,7 @@ export default function ProductDetail({ p, related = [] }) {
 
   const cta = (className, label) => (
       <a
-        href={waLink(orderMsg(p))}
+        href={waLink(orderMsg(p), site.whatsapp)}
         target="_blank"
         rel="noopener noreferrer"
         className={`items-center justify-center gap-2 whitespace-nowrap rounded-xl bg-[#25D366] py-3.5 font-bold text-white transition hover:bg-[#1ebe5b] active:scale-95 ${className}`}
