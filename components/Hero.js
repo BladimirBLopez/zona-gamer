@@ -11,7 +11,7 @@ export default function Hero({ products }) {
 
   return (
     <section id="inicio" className="relative scroll-mt-24 px-3 pt-4 sm:px-4 sm:pt-8">
-      <div className="relative mx-auto grid max-w-7xl items-center gap-8 overflow-hidden rounded-3xl border border-white/10 bg-card px-5 py-8 sm:px-10 sm:py-12 lg:grid-cols-2">
+      <div className="zg-hero relative mx-auto grid max-w-7xl items-center gap-8 overflow-hidden rounded-3xl border border-white/10 bg-card px-5 py-8 sm:px-10 sm:py-12 lg:grid-cols-2">
         <div aria-hidden="true" className="bg-grid pointer-events-none absolute inset-0" />
         <div aria-hidden="true" className="pointer-events-none absolute -right-24 -top-24 h-80 w-80 rounded-full bg-accent/25 blur-3xl" />
         <div className="relative text-center lg:text-left">
@@ -32,7 +32,7 @@ export default function Hero({ products }) {
           </div>
         </div>
         {star ? (
-          <Link href={`/producto/${star.slug}`} className="relative mx-auto block w-full max-w-md overflow-hidden rounded-2xl bg-[#f1f1f4] text-slate-900">
+          <Link href={`/producto/${star.slug}`} className="zg-stage relative mx-auto block w-full max-w-md overflow-hidden rounded-2xl bg-[#f1f1f4] text-slate-900">
             <img src={optImg(star.image, 700)} alt={star.name} fetchPriority="high" className="aspect-square w-full object-contain p-3" />
             <span className="flex items-center justify-between gap-3 bg-white px-4 py-3 text-sm font-semibold">
               <span className="line-clamp-1">{star.name}</span>
