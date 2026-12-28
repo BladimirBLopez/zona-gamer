@@ -10,6 +10,7 @@ const chip = (on) =>
 export default function Filters({ ranges, range, setRange, brands, brand, setBrand }) {
   const [open, setOpen] = useState(false);
   const active = (range !== 'all' ? 1 : 0) + (brand ? 1 : 0);
+  const selectedRange = ranges.find((item) => item.id === range);
   const clear = () => {
     setRange('all');
     setBrand('');
@@ -17,7 +18,7 @@ export default function Filters({ ranges, range, setRange, brands, brand, setBra
 
   return (
     <div className="mt-3">
-      <div className="flex items-center gap-3">
+      <div className="flex flex-wrap items-center gap-2.5">
         <button
           type="button"
           onClick={() => setOpen(!open)}
@@ -38,6 +39,8 @@ export default function Filters({ ranges, range, setRange, brands, brand, setBra
             <X size={14} /> Limpiar
           </button>
         ) : null}
+        {brand ? <span className="rounded-full border border-accent/30 bg-accent/10 px-2.5 py-1 text-xs text-gray-200">Marca: {brand}</span> : null}
+        {range !== 'all' && selectedRange ? <span className="rounded-full border border-accent/30 bg-accent/10 px-2.5 py-1 text-xs text-gray-200">{selectedRange.label}</span> : null}
       </div>
 
       {open ? (

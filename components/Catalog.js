@@ -30,6 +30,13 @@ const categoryOrder = [
   'Proyectores',
 ];
 
+const normalizeSearch = (value) => String(value ?? '')
+  .normalize('NFD')
+  .replace(/[\u0300-\u036f]/g, '')
+  .toLowerCase()
+  .replace(/\s+/g, ' ')
+  .trim();
+
 export default function Catalog({
   products,
   initialCategory = 'Todos',
@@ -61,14 +68,21 @@ export default function Catalog({
   const [brand, setBrand] = useState('');
 
   const list = useMemo(() => {
-    const term = q.trim().toLowerCase();
+    const term = normalizeSearch(q);
     const r0 = ranges.find((x) => x.id === range) || ranges[0];
     const inRange = (price) => price >= r0.min && price <= r0.max;
     let r = products.filter(
       (p) =>
         (cat === 'Todos' || p.category === cat) &&
         (!brand || p.brand === brand) &&
-        `${p.name} ${p.brand}`.toLowerCase().includes(term) &&
+        (!term || normalizeSearch([
+          p.name,
+          p.brand,
+          p.category,
+          p.colors,
+          p.description,
+          ...(Array.isArray(p.features) ? p.features : []),
+        ].filter(Boolean).join(' ')).includes(term)) &&
         inRange(p.price)
     );
     if (sort === 'asc') r = [...r].sort((a, b) => (a.price || Infinity) - (b.price || Infinity));
@@ -98,6 +112,7 @@ export default function Catalog({
           <Search size={18} className="shrink-0 text-gray-400" />
           <input
             value={q}
+            aria-label="Buscar productos por nombre, marca, categoría o características"
             onChange={(e) => { setQ(e.target.value); setVisibleCount(12); }}
             placeholder="Buscar producto o marca"
             className="min-w-0 flex-1 bg-transparent py-3 text-sm outline-none placeholder:text-gray-500"
