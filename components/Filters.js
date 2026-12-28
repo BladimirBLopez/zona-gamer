@@ -17,14 +17,14 @@ export default function Filters({ ranges, range, setRange, brands, brand, brandL
   };
 
   return (
-    <div className="mt-3">
+    <div className="min-w-0 flex-1">
       <div className="flex flex-wrap items-center gap-2.5">
         <button
           type="button"
           onClick={() => setOpen(!open)}
           aria-expanded={open}
-          className={`glass flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-medium transition hover:border-accent/50 ${
-            active ? 'border-accent/60' : ''
+          className={`flex items-center gap-2 rounded-xl border px-4 py-2.5 text-sm font-medium transition hover:border-accent/50 ${
+            active ? 'border-accent/60' : 'border-white/10'
           }`}
         >
           <SlidersHorizontal size={16} /> Filtros
@@ -39,9 +39,9 @@ export default function Filters({ ranges, range, setRange, brands, brand, brandL
       </div>
 
       {open ? (
-        <div className="glass mt-3 space-y-5 rounded-2xl p-4">
+        <div className="mt-3 grid gap-4 border-t border-white/10 pt-3 sm:grid-cols-2">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-wider text-gray-400">Marca</p>
+            <p className="text-xs font-semibold uppercase tracking-wider text-gray-400">Filtrar por marca</p>
             <div className="mt-2 flex flex-wrap gap-2">
               {brands.map(({ key, label }) => (
                 <button key={key} type="button" onClick={() => setBrand(brand === key ? '' : key)} className={chip(brand === key)}>
@@ -52,7 +52,7 @@ export default function Filters({ ranges, range, setRange, brands, brand, brandL
           </div>
 
           <div>
-            <p className="text-xs font-semibold uppercase tracking-wider text-gray-400">Precio</p>
+            <p className="text-xs font-semibold uppercase tracking-wider text-gray-400">Filtrar por precio</p>
             <div className="mt-2 flex flex-wrap gap-2">
               {ranges.map((r) => (
                 <button key={r.id} type="button" onClick={() => setRange(r.id)} className={chip(range === r.id)}>
@@ -61,7 +61,6 @@ export default function Filters({ ranges, range, setRange, brands, brand, brandL
               ))}
             </div>
           </div>
-
         </div>
       ) : null}
     </div>

@@ -108,61 +108,64 @@ export default function Catalog({
 
   return (
     <section id="catalogo" className="mx-auto max-w-7xl scroll-mt-28 px-4 py-6">
-      <p className="text-sm text-gray-400">
-        {list.length} {list.length === 1 ? 'producto' : 'productos'}
-      </p>
-
-      <div className="mt-3 flex flex-col gap-3 sm:flex-row">
-        <div className="glass flex flex-1 items-center gap-2 rounded-xl px-3">
-          <Search size={18} className="shrink-0 text-gray-400" />
-          <input
-            value={q}
-            aria-label="Buscar productos por nombre, marca, categoría o características"
-            onChange={(e) => { setQ(e.target.value); setVisibleCount(12); }}
-            placeholder="Buscar producto o marca"
-            className="min-w-0 flex-1 bg-transparent py-3 text-sm outline-none placeholder:text-gray-500"
-          />
-        </div>
-        <select
-          value={sort}
-          onChange={(e) => { setSort(e.target.value); setVisibleCount(12); }}
-          aria-label="Ordenar"
-          className="glass rounded-xl px-3 py-3 text-sm outline-none"
-        >
-          {sorts.map((s) => (
-            <option key={s.id} value={s.id} className="bg-[#0d1626]">
-              {s.label}
-            </option>
-          ))}
-        </select>
-      </div>
-
-      <div className="no-scrollbar mt-4 flex gap-2 overflow-x-auto pb-2">
-        {tabs.map((c) => (
-          <button
-            key={c}
-            type="button"
-            onClick={() => { setCat(c); setVisibleCount(12); }}
-            className={`whitespace-nowrap rounded-full border px-4 py-1.5 text-sm transition ${
-              cat === c
-                ? 'border-accent bg-accent text-white'
-                : 'border-white/10 bg-card text-gray-300 hover:border-accent/60'
-            }`}
+      <div className="glass rounded-2xl border border-white/10 p-3 sm:p-4">
+        <div className="flex flex-col gap-3 sm:flex-row">
+          <div className="glass flex flex-1 items-center gap-2 rounded-xl px-3">
+            <Search size={18} className="shrink-0 text-gray-400" />
+            <input
+              value={q}
+              aria-label="Buscar productos por nombre, marca, categoría o características"
+              onChange={(e) => { setQ(e.target.value); setVisibleCount(12); }}
+              placeholder="Buscar producto o marca"
+              className="min-w-0 flex-1 bg-transparent py-3 text-sm outline-none placeholder:text-gray-500"
+            />
+          </div>
+          <select
+            value={sort}
+            onChange={(e) => { setSort(e.target.value); setVisibleCount(12); }}
+            aria-label="Ordenar"
+            className="glass rounded-xl px-3 py-3 text-sm outline-none"
           >
-            {c} <span className="ml-1 text-xs opacity-60">{countOf(c)}</span>
-          </button>
-        ))}
-      </div>
+            {sorts.map((s) => (
+              <option key={s.id} value={s.id} className="bg-[#0d1626]">
+                {s.label}
+              </option>
+            ))}
+          </select>
+        </div>
 
-      <Filters
-        ranges={ranges}
-        range={range}
-        setRange={(value) => { setRange(value); setVisibleCount(12); }}
-        brands={brands}
-        brand={brand}
-        brandLabel={brands.find((item) => item.key === brand)?.label || ''}
-        setBrand={(value) => { setBrand(value); setVisibleCount(12); }}
-      />
+        <div className="no-scrollbar mt-3 flex gap-2 overflow-x-auto border-t border-white/10 pt-3 pb-1">
+          {tabs.map((c) => (
+            <button
+              key={c}
+              type="button"
+              onClick={() => { setCat(c); setVisibleCount(12); }}
+              className={`whitespace-nowrap rounded-full border px-4 py-1.5 text-sm transition ${
+                cat === c
+                  ? 'border-accent bg-accent text-white'
+                  : 'border-white/10 bg-card text-gray-300 hover:border-accent/60'
+              }`}
+            >
+              {c} <span className="ml-1 text-xs opacity-60">{countOf(c)}</span>
+            </button>
+          ))}
+        </div>
+
+        <div className="mt-3 flex flex-wrap items-center justify-between gap-3 border-t border-white/10 pt-3">
+          <Filters
+            ranges={ranges}
+            range={range}
+            setRange={(value) => { setRange(value); setVisibleCount(12); }}
+            brands={brands}
+            brand={brand}
+            brandLabel={brands.find((item) => item.key === brand)?.label || ''}
+            setBrand={(value) => { setBrand(value); setVisibleCount(12); }}
+          />
+          <p className="text-xs text-gray-400" aria-live="polite">
+            {list.length} {list.length === 1 ? 'producto' : 'productos'}
+          </p>
+        </div>
+      </div>
 
       {list.length === 0 ? (
         <div className="glass mx-auto mt-10 max-w-md rounded-2xl p-8 text-center">
