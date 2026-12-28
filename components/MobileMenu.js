@@ -1,6 +1,7 @@
 'use client';
 import { useSettings } from './SettingsProvider';
 import { useEffect, useState } from 'react';
+import { usePathname } from 'next/navigation';
 import { createPortal } from 'react-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Menu, X, Home, Search, ListChecks, Info, Headset, MessageCircle } from 'lucide-react';
@@ -20,6 +21,9 @@ export default function MobileMenu() {
   const site = useSettings();
   const [open, setOpen] = useState(false);
   const [mounted, setMounted] = useState(false);
+  const pathname = usePathname();
+  // En inicio y catálogo el celular ya tiene la barra inferior
+  const hasBottomNav = pathname === '/' || pathname === '/catalogo';
 
   useEffect(() => setMounted(true), []);
 
@@ -102,7 +106,7 @@ export default function MobileMenu() {
   );
 
   return (
-    <div className="lg:hidden">
+    <div className={hasBottomNav ? 'hidden md:block lg:hidden' : 'lg:hidden'}>
       <button
         type="button"
         onClick={() => setOpen(true)}
