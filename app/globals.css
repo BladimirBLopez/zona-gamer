@@ -412,18 +412,14 @@ body:not(:has(.admin-ui)) :is(a, button):focus-visible { outline: 2px solid #ec4
 .zg-category-card:hover, .zg-category-card:focus-visible { transform: translateY(-3px); border-color: var(--zg-detail-accent); box-shadow: 0 16px 36px -22px var(--zg-detail-accent); }
 .zg-category-image { position: relative; height: 8.75rem; overflow: hidden; background: radial-gradient(ellipse at center, #fff 32%, #e8e9ee 100%); }
 .zg-category-card-featured { grid-column: span 2; }
-.zg-category-card-featured .zg-category-image { height: 11rem; }
 .zg-category-count { position: absolute; bottom: .65rem; left: .65rem; border: 1px solid rgba(255,255,255,.25); border-radius: 999px; background: rgba(12,12,16,.76); padding: .3rem .55rem; color: #fff; font-size: .65rem; font-weight: 700; backdrop-filter: blur(8px); }
 .zg-category-arrow { display: grid; width: 2.15rem; height: 2.15rem; flex: none; place-items: center; border: 1px solid var(--zg-line); border-radius: 999px; color: var(--zg-detail-accent); transition: color .2s, background .2s, border-color .2s; }
 .zg-category-card:hover .zg-category-arrow { border-color: var(--zg-detail-accent); background: var(--zg-detail-accent); color: #fff; }
 @media (min-width: 640px) {
   .zg-category-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
-  .zg-category-card-featured .zg-category-image { height: 13rem; }
   .zg-category-image { height: 10rem; }
 }
 @media (min-width: 1024px) {
   .zg-category-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-  .zg-category-card-featured { grid-row: span 2; }
-  .zg-category-card-featured .zg-category-image { height: 16.5rem; }
   .zg-category-image { height: 10.75rem; }
 }
