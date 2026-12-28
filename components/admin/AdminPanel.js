@@ -25,6 +25,7 @@ export default function Admin() {
   const [managing, setManaging] = useState(null);
   const [formOpen, setFormOpen] = useState(false);
   const [newName, setNewName] = useState('');
+  const [seed, setSeed] = useState({ key: 0 });
   const setNotice = (message) => {
     if (message) toast.success(message);
   };
@@ -213,6 +214,7 @@ export default function Admin() {
 
   const openNew = () => {
     setNewName('');
+    setSeed((s) => ({ key: s.key + 1 }));
     setNotice('');
     setFormOpen(true);
   };
@@ -573,16 +575,23 @@ export default function Admin() {
 
       {formOpen && (
         <ProductFormModal
+          key={seed.key}
           mode="create"
-          defaultCategory={cat !== 'Todas' ? cat : ''}
+          defaultCategory={seed.category || (cat !== 'Todas' ? cat : '')}
+          defaultBrand={seed.brand || ''}
           defaultName={newName}
           categories={categoryNames}
           brands={[...new Set(items.map((p) => p.brand).filter(Boolean))].sort((x, y) => x.localeCompare(y, 'es'))}
           onOpenCategories={openCategories}
           createdCategory={createdCategory}
           onClose={() => setFormOpen(false)}
-          onSaved={async (message) => {
-            setFormOpen(false);
+          onSaved={async (message, again) => {
+            if (again) {
+              setNewName('');
+              setSeed((s) => ({ key: s.key + 1, ...again }));
+            } else {
+              setFormOpen(false);
+            }
             setNotice(message);
             await loadProducts({ silent: true });
           }}

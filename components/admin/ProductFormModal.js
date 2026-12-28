@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useMemo, useRef, useState } from 'react';
+import Combobox from './Combobox';
 import { X, Loader2, Minus, Plus, Trash2 } from 'lucide-react';
 import PhotoManager from './PhotoManager';
 import { uploadPhoto } from './photo-tools';
@@ -14,7 +15,7 @@ const parseFeatures = (text) =>
 function initialForm(product, defaults = {}) {
   if (!product) {
     return {
-      name: defaults.name || '', brand: '', category: defaults.category || '', price: '', wholesale: '', stock: '0',
+      name: defaults.name || '', brand: defaults.brand || '', category: defaults.category || '', price: '', wholesale: '', stock: '0',
       colors: '', description: '', features: ''
     };
   }
@@ -158,13 +159,14 @@ export default function ProductFormModal({
   createdCategory = null,
   defaultCategory = '',
   defaultName = '',
+  defaultBrand = '',
   onClose,
   onSaved
 }) {
   const isEdit = mode === 'edit' && Boolean(product);
 
   const initial = useMemo(
-    () => initialForm(isEdit ? product : null, { category: defaultCategory, name: defaultName }),
+    () => initialForm(isEdit ? product : null, { category: defaultCategory, name: defaultName, brand: defaultBrand }),
     [isEdit, product]
   );
   const initialKeys = useMemo(
@@ -182,13 +184,13 @@ export default function ProductFormModal({
   const [progress, setProgress] = useState('');
   const [submitted, setSubmitted] = useState(false);
   const [formError, setFormError] = useState('');
-  const [otherBrand, setOtherBrand] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
 
   const bodyRef = useRef(null);
   const seenCategory = useRef(createdCategory);
   const createdRef = useRef(null);
   const submittingRef = useRef(false);
+  const againRef = useRef(false);
   const photosRef = useRef(photos);
   photosRef.current = photos;
 
@@ -240,22 +242,6 @@ export default function ProductFormModal({
   const change = (key) => (event) => {
     const value = event.target.value;
     setForm((current) => ({ ...current, [key]: value }));
-  };
-
-  const brandMode =
-    otherBrand || (form.brand !== '' && !brands.includes(form.brand))
-      ? '__otra'
-      : form.brand;
-
-  const changeBrandSelect = (event) => {
-    const value = event.target.value;
-    if (value === '__otra') {
-      setOtherBrand(true);
-      setForm((current) => ({ ...current, brand: '' }));
-    } else {
-      setOtherBrand(false);
-      setForm((current) => ({ ...current, brand: value }));
-    }
   };
 
   const bump = (delta) => {
@@ -406,7 +392,8 @@ export default function ProductFormModal({
       await onSaved(
         isEdit
           ? 'Producto actualizado correctamente.'
-          : `Producto "${payload.name}" creado correctamente.`
+          : `Producto "${payload.name}" creado correctamente.`,
+        againRef.current ? { category: payload.category, brand: payload.brand } : null
       );
     } catch (error) {
       setFormError(error.message || 'No se pudo guardar el producto.');
@@ -437,6 +424,13 @@ export default function ProductFormModal({
     >
       <form
         onSubmit={submit}
+        onKeyDown={(e) => {
+          if ((e.ctrlKey || e.metaKey) && (e.key === 'Enter' || e.key === 's')) {
+            e.preventDefault();
+            againRef.current = false;
+            e.currentTarget.requestSubmit();
+          }
+        }}
         noValidate
         role="dialog"
         aria-modal="true"
@@ -497,6 +491,7 @@ export default function ProductFormModal({
             <Field id="zg-name" label="Nombre" required error={shown.name}>
               <input
                 id="zg-name"
+                autoFocus={!isEdit}
                 className={fieldClass}
                 value={form.name}
                 onChange={change('name')}
@@ -509,34 +504,16 @@ export default function ProductFormModal({
 
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <Field id="zg-brand" label="Marca" required error={shown.brand}>
-                <select
+                <Combobox
                   id="zg-brand"
                   className={fieldClass}
-                  style={{ colorScheme: 'light' }}
-                  value={brandMode}
-                  onChange={changeBrandSelect}
+                  value={form.brand}
+                  options={brands}
+                  onChange={(v) => setForm((c) => ({ ...c, brand: v.slice(0, 80) }))}
+                  allowCreate
                   disabled={busy}
-                >
-                  <option value="">Selecciona...</option>
-                  {brands.map((b) => (
-                    <option key={b} value={b}>
-                      {b}
-                    </option>
-                  ))}
-                  <option value="__otra">Otra marca…</option>
-                </select>
-                {brandMode === '__otra' && (
-                  <input
-                    id="zg-brand-otra"
-                    className={fieldClass + ' mt-2'}
-                    value={form.brand}
-                    onChange={change('brand')}
-                    maxLength={80}
-                    disabled={busy}
-                    autoComplete="off"
-                    placeholder="Escribe la nueva marca"
-                  />
-                )}
+                  placeholder="Buscar o crear marca"
+                />
               </Field>
 
               <Field
@@ -545,21 +522,15 @@ export default function ProductFormModal({
                 required
                 error={shown.category}
               >
-                <select
+                <Combobox
                   id="zg-category"
                   className={fieldClass}
-                  style={{ colorScheme: 'light' }}
                   value={form.category}
-                  onChange={change('category')}
+                  options={categoryOptions}
+                  onChange={(v) => setForm((c) => ({ ...c, category: v }))}
                   disabled={busy}
-                >
-                  <option value="">Selecciona...</option>
-                  {categoryOptions.map((c) => (
-                    <option key={c} value={c}>
-                      {c}
-                    </option>
-                  ))}
-                </select>
+                  placeholder="Buscar categoría"
+                />
               </Field>
             </div>
 
@@ -739,8 +710,19 @@ export default function ProductFormModal({
             >
               Cancelar
             </button>
+            {!isEdit && (
+              <button
+                type="submit"
+                onClick={() => { againRef.current = true; }}
+                disabled={busy || preparing}
+                className="rounded-xl border border-white/15 px-3 py-3 text-sm font-semibold disabled:opacity-50"
+              >
+                Guardar y otro
+              </button>
+            )}
             <button
               type="submit"
+              onClick={() => { againRef.current = false; }}
               disabled={busy || preparing}
               className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-accent py-3 text-sm font-semibold disabled:opacity-60"
             >

@@ -301,7 +301,7 @@ html body .admin-ui button.bg-accent:not(:disabled):hover { filter: brightness(.
 html body .admin-ui button:disabled { cursor: not-allowed; }
 html body .admin-ui :is(button, a):focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
 html body .admin-ui [role="dialog"] { border-color: var(--line); box-shadow: 0 24px 48px -12px rgba(16,24,40,.25); }
-html body .admin-ui [role="dialog"] h2 { color: var(--ink); letter-spacing: -0.02em; }
+html body .admin-ui [role="dialog"] h2 { letter-spacing: -0.02em; }
 html body .admin-ui section button.bg-card { border-color: var(--line); border-radius: 12px; }
 html body .admin-ui section button.bg-card:hover { border-color: #d0d5dd; }
 html body .admin-ui .adm-head { background: #f9fafb; border-color: var(--line); text-transform: none; letter-spacing: 0; font-size: .75rem; font-weight: 600; }
