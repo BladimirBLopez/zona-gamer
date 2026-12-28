@@ -26,6 +26,7 @@ export default function ProductCard({ p }) {
       <div className="flex flex-1 flex-col p-3 sm:p-4">
         <span className="truncate text-xs text-gray-400">{brand || p.category}</span>
         <h3 className="mt-1 line-clamp-2 text-sm font-semibold leading-snug sm:text-base">{title}</h3>
+        {p.colors ? <p className="mt-1 line-clamp-1 text-xs text-gray-400">{p.colors}</p> : null}
         <div className="mt-auto flex items-end justify-between gap-2 pt-3">
           <div className="min-w-0">
             {p.oldPrice ? <span className="block text-xs text-gray-500 line-through">Bs {fmt(p.oldPrice)}</span> : null}

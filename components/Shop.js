@@ -3,7 +3,6 @@ import Link from 'next/link';
 import Hero from './Hero';
 import Presupuesto from './Presupuesto';
 import TrustBar from './TrustBar';
-import Mundos from './Mundos';
 import Marcas from './Marcas';
 import Featured from './Featured';
 import HomeCategories from './HomeCategories';
@@ -13,7 +12,6 @@ export default function Shop({ products }) {
     <>
       <Hero products={products} />
       <TrustBar />
-      <Mundos products={products} />
       <HomeCategories products={products} />
       <Featured products={products} />
       <Presupuesto products={products} />
