@@ -96,20 +96,19 @@ export default function Catalog({
   }, [products, q, cat, brand, sort, range]);
 
   const shown = list.slice(0, visibleCount);
-  const countOf = (c) => (c === 'Todos' ? products.length : products.filter((p) => p.category === c).length);
-
   const reset = () => {
     setQ('');
     setCat('Todos');
     setRange('all');
     setBrand('');
+    setSort('default');
     setVisibleCount(12);
   };
 
   return (
     <section id="catalogo" className="mx-auto max-w-7xl scroll-mt-28 px-4 py-6">
       <div className="glass rounded-2xl border border-white/10 p-3 sm:p-4">
-        <div className="flex flex-col gap-3 sm:flex-row">
+        <div className="flex items-center gap-3">
           <div className="glass flex flex-1 items-center gap-2 rounded-xl px-3">
             <Search size={18} className="shrink-0 text-gray-400" />
             <input
@@ -120,78 +119,18 @@ export default function Catalog({
               className="min-w-0 flex-1 bg-transparent py-3 text-sm outline-none placeholder:text-gray-500"
             />
           </div>
-          <label className="hidden shrink-0 items-center gap-2 text-xs text-gray-400 sm:flex">
-            Ordenar
-            <select
-              value={sort}
-              onChange={(e) => { setSort(e.target.value); setVisibleCount(12); }}
-              aria-label="Ordenar productos"
-              className="glass min-w-40 rounded-xl px-3 py-3 text-sm text-gray-200 outline-none"
-            >
-              {sorts.map((s) => (
-                <option key={s.id} value={s.id} className="bg-[#0d1626]">
-                  {s.label}
-                </option>
-              ))}
-            </select>
-          </label>
         </div>
-
-        <div className="mt-3 grid grid-cols-2 gap-2 sm:hidden">
-          <label className="min-w-0 text-[11px] font-medium text-gray-400">
-            Categoría
-            <select
-              value={cat}
-              onChange={(e) => { setCat(e.target.value); setVisibleCount(12); }}
-              aria-label="Filtrar por categoría"
-              className="glass mt-1 block w-full min-w-0 rounded-xl px-2.5 py-3 text-xs text-gray-100 outline-none"
-            >
-              {tabs.map((c) => (
-                <option key={c} value={c} className="bg-[#0d1626]">
-                  {c === 'Todos' ? 'Todas las categorías' : c}
-                </option>
-              ))}
-            </select>
-          </label>
-          <label className="min-w-0 text-[11px] font-medium text-gray-400">
-            Ordenar
-            <select
-              value={sort}
-              onChange={(e) => { setSort(e.target.value); setVisibleCount(12); }}
-              aria-label="Ordenar productos"
-              className="glass mt-1 block w-full min-w-0 rounded-xl px-2.5 py-3 text-sm text-gray-100 outline-none"
-            >
-              {sorts.map((s) => (
-                <option key={s.id} value={s.id} className="bg-[#0d1626]">
-                  {s.label}
-                </option>
-              ))}
-            </select>
-          </label>
-        </div>
-
-        <div className="mt-3 hidden border-t border-white/10 pt-3 sm:block">
-          <p className="mb-2 text-[11px] font-semibold uppercase tracking-wider text-gray-400">Categorías</p>
-          <div className="flex flex-wrap gap-2">
-            {tabs.map((c) => (
-              <button
-                key={c}
-                type="button"
-                onClick={() => { setCat(c); setVisibleCount(12); }}
-                className={`whitespace-nowrap rounded-full border px-4 py-1.5 text-sm transition ${
-                  cat === c
-                    ? 'border-accent bg-accent text-white'
-                    : 'border-white/10 bg-card text-gray-300 hover:border-accent/60'
-                }`}
-              >
-                {c === 'Todos' ? 'Todas' : c} <span className="ml-1 text-xs opacity-60">{countOf(c)}</span>
-              </button>
-            ))}
-          </div>
-        </div>
-
-        <div className="mt-3 flex flex-wrap items-center justify-between gap-3 border-t border-white/10 pt-3">
+        <div className="mt-3 border-t border-white/10 pt-3">
           <Filters
+            categories={tabs.map((value) => ({
+              value,
+              label: value === 'Todos' ? 'Todas las categorías' : value,
+            }))}
+            category={cat}
+            setCategory={(value) => { setCat(value); setVisibleCount(12); }}
+            sorts={sorts}
+            sort={sort}
+            setSort={(value) => { setSort(value); setVisibleCount(12); }}
             ranges={ranges}
             range={range}
             setRange={(value) => { setRange(value); setVisibleCount(12); }}
@@ -199,10 +138,8 @@ export default function Catalog({
             brand={brand}
             brandLabel={brands.find((item) => item.key === brand)?.label || ''}
             setBrand={(value) => { setBrand(value); setVisibleCount(12); }}
+            resultCount={list.length}
           />
-          <p className="text-xs text-gray-400" aria-live="polite">
-            {list.length} {list.length === 1 ? 'producto' : 'productos'}
-          </p>
         </div>
       </div>
 
