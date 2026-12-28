@@ -108,7 +108,7 @@ export default function Filters({
           </div>
 
           <div>
-            <p className="text-xs font-semibold uppercase tracking-wider text-gray-400">Precio</p>
+            <p className="text-xs font-semibold uppercase tracking-wider text-gray-400">Rango de precio</p>
             <div className="mt-2 flex flex-wrap gap-2">
               {ranges.map((item) => (
                 <button key={item.id} type="button" onClick={() => setRange(item.id)} className={chip(range === item.id)}>

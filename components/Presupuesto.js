@@ -3,7 +3,7 @@ import { ArrowRight } from 'lucide-react';
 
 const options = [
   { id: 'low', label: 'Hasta Bs 2.500', min: 1, max: 2500 },
-  { id: 'mid', label: 'Bs 2.500 a 3.500', min: 2501, max: 3500 },
+  { id: 'mid', label: 'Bs 2.501 a 3.500', min: 2501, max: 3500 },
   { id: 'high', label: 'Más de Bs 3.500', min: 3501, max: Infinity },
 ];
 

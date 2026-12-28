@@ -9,14 +9,14 @@ import Filters from './Filters';
 
 const sorts = [
   { id: 'default', label: 'Destacados' },
-  { id: 'asc', label: 'Menor precio' },
-  { id: 'desc', label: 'Mayor precio' },
+  { id: 'asc', label: 'Precio: menor a mayor' },
+  { id: 'desc', label: 'Precio: mayor a menor' },
 ];
 
 const ranges = [
   { id: 'all', label: 'Todos los precios', min: 0, max: Infinity },
   { id: 'low', label: 'Hasta Bs 2.500', min: 1, max: 2500 },
-  { id: 'mid', label: 'Bs 2.500 – 3.500', min: 2501, max: 3500 },
+  { id: 'mid', label: 'Bs 2.501 – 3.500', min: 2501, max: 3500 },
   { id: 'high', label: 'Más de Bs 3.500', min: 3501, max: Infinity },
 ];
 
